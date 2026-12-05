@@ -1,0 +1,24 @@
+# Du lieu va ket qua sinh tu ma (quy tac 4.1 cua de bai)
+data/
+ket_qua/
+
+# Moi truong ao va tep tam Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# He dieu hanh va trinh soan thao
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

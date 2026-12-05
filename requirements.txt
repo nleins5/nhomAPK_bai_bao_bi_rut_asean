@@ -1,0 +1,10 @@
+# Cac thu vien chinh duoc su dung trong du an rut_bai_asean.
+# LUU Y: Truoc khi nop bai, nhom tao moi truong ao rieng (python -m venv .venv),
+# chi cai dung cac goi ben duoi roi chay `pip freeze > requirements.txt` de ghim
+# chinh xac phien ban trong moi truong cua nhom (khong giu goi thua).
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==2.3.3
+pytest==9.2.0
+PyYAML==6.0.4
+requests==2.34.2
