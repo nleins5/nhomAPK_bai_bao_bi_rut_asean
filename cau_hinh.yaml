@@ -1,0 +1,364 @@
+# Cau hinh trung tam cho du an:
+# "Ty le va co cau bai bao khoa hoc bi rut cua Viet Nam trong khoi ASEAN (2010-2025)"
+# Quy tac (muc 5.7): Moi duong dan (tuong doi), nguong, danh sach cot, anh xa danh muc
+# va seed deu dat tai tep nay; khong ghi cung trong ma nguon .py.
+
+du_an:
+  nhom: "APK"
+  ma_lop: "24KDL"
+  ten_de_tai: "Ty le va co cau bai bao khoa hoc bi rut cua Viet Nam trong khoi ASEAN (2010-2025)"
+  cau_hoi: >-
+    Trong giai doan 2010-2025, so bai bao bi rut tren 10.000 cong bo cua 10 nuoc ASEAN
+    thay doi bao nhieu lan giua ky 2010-2017 va 2018-2025, Viet Nam dung thu may theo
+    hai cach dem (dem nguyen va dem phan so), va nhom ly do rut nao tang ty trong
+    nhanh nhat?
+  thanh_vien:
+    - "24280076"  # Dang Hoang Khang
+    - "24280006"  # Nguyen Lan Anh
+    - "24280018"  # Pham Tien Phat
+  seed: 20262
+
+duong_dan:
+  retraction_watch_tho: "data/raw/retraction_watch.csv"
+  openalex_dem_json: "data/raw/openalex_quoc_gia_nam.json"
+  worldbank_dem_json: "data/raw/worldbank_quoc_gia_trang.json"
+  thu_muc_external: "data/external"
+  thu_muc_interim: "data/interim"
+  thu_muc_processed: "data/processed"
+  thu_muc_ket_qua: "ket_qua"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tep_tom_tat: "ket_qua/tom_tat.json"
+  tep_nhat_ky: "ket_qua/nhat_ky.log"
+
+pham_vi:
+  nam_bat_dau: 2010
+  nam_ket_thuc: 2025
+  ky_1: [2010, 2017]
+  ky_2: [2018, 2025]
+  he_so_ty_le: 10000
+  # 10 quoc gia thanh vien ASEAN trong giai doan 2010-2025 (ma ISO 3166-1 alpha-2).
+  # Luu y: Timor-Leste (TL) la quan sat vien / thanh vien moi gia nhap thang 10/2025,
+  # khong nam trong danh sach 10 nuoc so sanh chinh (nhung van duoc anh xa sang "TL").
+  asean_iso2:
+    - "BN"  # Brunei Darussalam
+    - "KH"  # Cambodia
+    - "ID"  # Indonesia
+    - "LA"  # Lao PDR
+    - "MY"  # Malaysia
+    - "MM"  # Myanmar
+    - "PH"  # Philippines
+    - "SG"  # Singapore
+    - "TH"  # Thailand
+    - "VN"  # Viet Nam
+  quoc_gia_trong_tam: "VN"
+  ten_hien_thi_asean:
+    BN: "Brunei"
+    KH: "Campuchia"
+    ID: "Indonesia"
+    LA: "Lao"
+    MY: "Malaysia"
+    MM: "Myanmar"
+    PH: "Philippines"
+    SG: "Singapore"
+    TH: "Thai Lan"
+    VN: "Viet Nam"
+
+api:
+  cho_phep_goi_mang: false  # Mac dinh chay offline tu bo dem data/raw/ (muc 5.3)
+  thoi_gian_cho_giay: 60
+  so_lan_thu_lai: 4
+  nghi_giua_lan_goi_giay: 0.25
+  user_agent: "MTH10605-rut-bai-asean/1.0 (student academic project)"
+  openalex:
+    url: "https://api.openalex.org/works"
+    group_by: "authorships.countries"
+    per_page: 200
+  worldbank:
+    url: "https://api.worldbank.org/v2/country"
+    format: "json"
+    per_page: 50
+    region_id_loai_bo: "NA"  # Loai 79 dong tong hop khu vuc (Aggregates)
+
+lam_sach:
+  dinh_dang_ngay: "%m/%d/%Y %H:%M"
+  retraction_nature_giu:
+    - "Retraction"
+  # Bat buoc loai bo cot Author ngay khi nap (muc 3.11: khong dung thong tin dinh danh ca nhan)
+  # va loai cot rong thua "Unnamed: 20" do dau phay du cuoi dong trong CSV goc.
+  cot_loai_bo_khi_nap:
+    - "Author"
+    - "Unnamed: 20"
+  cot_bat_buoc_rw:
+    - "Record ID"
+    - "Title"
+    - "Subject"
+    - "Institution"
+    - "Journal"
+    - "Publisher"
+    - "Country"
+    - "RetractionDate"
+    - "RetractionDOI"
+    - "RetractionPubMedID"
+    - "OriginalPaperDate"
+    - "OriginalPaperDOI"
+    - "OriginalPaperPubMedID"
+    - "RetractionNature"
+    - "Reason"
+    - "Paywalled"
+  cot_giu_rw:
+    - "Record ID"
+    - "Title"
+    - "Subject"
+    - "Institution"
+    - "Journal"
+    - "Publisher"
+    - "Country"
+    - "ArticleType"
+    - "RetractionDate"
+    - "RetractionDOI"
+    - "RetractionPubMedID"
+    - "OriginalPaperDate"
+    - "OriginalPaperDOI"
+    - "OriginalPaperPubMedID"
+    - "RetractionNature"
+    - "Reason"
+    - "Paywalled"
+  cot_kiem_tra_thieu:
+    - "OriginalPaperDOI"
+    - "RetractionDOI"
+    - "Institution"
+    - "Country"
+    - "Paywalled"
+  cot_pubmed:
+    - "OriginalPaperPubMedID"
+    - "RetractionPubMedID"
+  gia_tri_giu_cho_thieu:
+    - ""
+    - "Unavailable"
+    - "Unknown"
+  gia_tri_country_khong_hop_le:
+    - "Unknown"
+    - "U"
+  gia_tri_pubmed_khong_hop_le:
+    - "0"
+  cot_khoa_khu_trung:
+    - "Title"
+    - "Journal"
+    - "OriginalPaperDate"
+  cot_doi_khu_trung: "OriginalPaperDOI"
+  bieu_thuc_tach_danh_sach: "\\s*;\\s*"
+  so_ngay_mot_thang: 30.4375
+
+bieu_do:
+  dpi: 200
+  co_chu: 10
+  bang_mau:
+    ky_1: "#4C78A8"
+    ky_2: "#E45756"
+    viet_nam: "#D62728"
+    asean_khac: "#7F8C8D"
+    dem_nguyen: "#2B5C8F"
+    dem_phan_so: "#F28E2B"
+    nguong_wb: "#2CA02C"
+
+# =============================================================================
+# ANH XA QUOC GIA: 40/185 ten quoc gia trong Retraction Watch khong khop truc
+# tiep voi truong `name` cua 217 nen kinh te World Bank.
+# - 33 ten khop voi nen kinh te World Bank (anh xa ve dung ma ISO-2 cua WB).
+# - 5 lanh tho co ma ISO-2 hop le (co trong OpenAlex) nhung khong tach rieng
+#   trong 217 nen kinh te WB (TW, GF, RE, AI, CK) -> se ghi nhat ky khoa khong
+#   khop khi left-merge voi WB.
+# - 2 token loi / khong ro ("Unknown", "U") -> anh xa ve null (loai khi tinh
+#   ty le theo quoc gia va ghi nhat ky).
+# =============================================================================
+anh_xa_quoc_gia:
+  # --- 4 quoc gia ASEAN khong khop ten truc tiep voi WB ---
+  "Vietnam": "VN"
+  "Brunei (Brunei Darussalam)": "BN"
+  "Myanmar (formerly Burma)": "MM"
+  "Laos": "LA"
+  # --- 29 quoc gia / nen kinh te khac co trong 217 nen kinh te WB ---
+  "Russia": "RU"
+  "Iran": "IR"
+  "South Korea": "KR"
+  "Egypt": "EG"
+  "Turkey": "TR"
+  "Czech Republic": "CZ"
+  "Hong Kong": "HK"
+  "Yemen": "YE"
+  "Slovakia": "SK"
+  "Kyrgyzstan": "KG"
+  "Macau": "MO"
+  "Democratic Republic of the Congo": "CD"
+  "Palestine": "PS"
+  "Gaza Strip": "PS"
+  "Venezuela": "VE"
+  "Gambia": "GM"
+  "Bosnia & Herzegovina": "BA"
+  "Syria": "SY"
+  "Trinidad & Tobago": "TT"
+  "Republic of the Congo (Congo-Brazzaville)": "CG"
+  "North Macedonia (formerly Macedonia)": "MK"
+  "Eswatini (formerly Swaziland)": "SZ"
+  "Somalia": "SO"
+  "North Korea": "KP"
+  "Puerto Rico": "PR"
+  "Sint Maarten": "SX"
+  "Saint Vincent & the Grenadines": "VC"
+  "St. Kitts & Nevis": "KN"
+  "East Timor": "TL"
+  # --- 5 lanh tho co ma ISO-2 (co trong OpenAlex, khong tach rieng trong WB 217) ---
+  "Taiwan": "TW"
+  "French Guiana": "GF"
+  "Réunion Island": "RE"
+  "Anguilla": "AI"
+  "Cook Islands": "CK"
+  # --- 2 gia tri khong xac dinh / loi chuoi -> null ---
+  "Unknown": null
+  "U": null
+
+# =============================================================================
+# ANH XA LY DO RUT BAI: Gom du 112/112 nhan trong cot `Reason` cua Retraction Watch
+# thanh 6 nhom nguyen nhan thuc chat + 1 nhom thu tuc / khong ro (`thu_tuc_khong_ro`).
+# Co so khoa hoc: Fang et al. (2012), Grieneisen & Zhang (2012),
+# Moylan & Kowalczuk (2016), Candal-Pedreira et al. (2022).
+# =============================================================================
+nhom_ly_do_loai_tru_khi_xep_hang:
+  - "thu_tuc_khong_ro"
+
+ten_hien_thi_nhom_ly_do:
+  paper_mill_va_ai: "Paper mill & noi dung may sinh"
+  thao_tung_phan_bien: "Thao tung phan bien & bien tap"
+  gian_lan_du_lieu_hinh_anh: "Gian lan & bat thuong du lieu/hinh anh"
+  dao_van_va_trung_lap: "Dao van, trich dan & trung lap"
+  vi_pham_dao_duc_tac_quyen: "Vi pham dao duc, tac quyen & phap ly"
+  sai_sot_khoa_hoc_va_nha_xuat_ban: "Sai sot trung thuc & loi nha xuat ban"
+  thu_tuc_khong_ro: "Thu tuc dieu tra & thong bao khong ro"
+
+anh_xa_ly_do:
+  paper_mill_va_ai:
+    - "Paper Mill"
+    - "Computer-Aided Content or Computer-Generated Content"
+    - "Hoax Paper"
+
+  thao_tung_phan_bien:
+    - "Compromised Peer Review"
+    - "Concerns/Issues about Peer Review"
+    - "Rogue Editor"
+    - "Concerns/Issues about Third Party Involvement"
+    - "Taken via Peer Review"
+
+  gian_lan_du_lieu_hinh_anh:
+    - "Unreliable Results and/or Conclusions"
+    - "Concerns/Issues about Data"
+    - "Concerns/Issues about Results and/or Conclusions"
+    - "Duplication of/in Image"
+    - "Concerns/Issues about Image"
+    - "Original Data and/or Images not Provided and/or not Available"
+    - "Unreliable Data"
+    - "Concerns/Issues about Article"
+    - "Falsification/Fabrication of Data"
+    - "Manipulation of Images"
+    - "Results Not Reproducible"
+    - "Falsification/Fabrication of Image"
+    - "Concerns/Issues about Methods"
+    - "Unreliable Image"
+    - "Falsification/Fabrication of Results"
+    - "Bias Issues or Lack of Balance"
+    - "Manipulation of Results"
+    - "Manipulation of Data"
+    - "Sabotage of Materials/Methods"
+
+  dao_van_va_trung_lap:
+    - "Concerns/Issues about Referencing/Attributions"
+    - "Euphemisms for Plagiarism"
+    - "Duplication of/in Article"
+    - "Plagiarism of/in Article"
+    - "Euphemisms for Duplication"
+    - "Plagiarism of Text"
+    - "Duplication of Data"
+    - "Plagiarism of Image"
+    - "Plagiarism of Data"
+    - "Duplication of Text"
+    - "Taken from Dissertation/Thesis"
+    - "Cites Retracted Work"
+    - "Salami Slicing"
+    - "Taken via Translation"
+
+  vi_pham_dao_duc_tac_quyen:
+    - "Breach of Policy by Author"
+    - "Concerns/Issues about Authorship/Affiliation"
+    - "Lack of IRB/IACUC Approval and/or Compliance"
+    - "Misconduct by Author"
+    - "Misconduct - Official Investigation(s) and/or Finding(s)"
+    - "Informed/Patient Consent - None/Withdrawn"
+    - "Conflict of Interest"
+    - "False/Forged Authorship"
+    - "Concerns/Issues about Human Subject Welfare"
+    - "Copyright Claims"
+    - "Ethical Violations by Author"
+    - "Lack of Approval from Author"
+    - "Lack of Approval from Third Party"
+    - "Legal Reasons and/or Threats"
+    - "Civil Proceedings"
+    - "Lack of Approval from Company/Institution"
+    - "False/Forged Affiliation"
+    - "Publishing Ban"
+    - "Criminal Proceedings"
+    - "Concerns/Issues about Animal Welfare"
+    - "Misconduct by Third Party"
+    - "Transfer of Copyright and/or Ownership"
+    - "Ethical Violations by Company/Institution/Third Party"
+    - "Nonpayment of Fees and/or Refusal to Pay"
+    - "Euphemisms for Misconduct"
+    - "Misconduct by Company/Institution"
+
+  sai_sot_khoa_hoc_va_nha_xuat_ban:
+    - "Error in Data"
+    - "Error in Image"
+    - "Error by Journal/Publisher"
+    - "Error in Analyses"
+    - "Error in Results and/or Conclusions"
+    - "Error in Text"
+    - "Error in Methods"
+    - "Duplication of Content through Error by Journal/Publisher"
+    - "Withdrawn to Publish in Different Journal"
+    - "Withdrawn as Out of Date"
+    - "Error in Materials"
+    - "Contamination of Cell Lines/Tissues"
+    - "Doing the Right Thing"
+    - "Miscommunication with/by Author"
+    - "Error in Cell Lines/Tissues"
+    - "Contamination of Materials"
+    - "Error by Third Party"
+    - "Not Presented at Conference"
+    - "Miscommunication with/by Journal/Publisher"
+    - "Miscommunication with/by Third Party"
+    - "Miscommunication with/by Company/Institution"
+
+  thu_tuc_khong_ro:
+    - "Investigation by Journal/Publisher"
+    - "Investigation by Third Party"
+    - "Notice - Limited or No Information"
+    - "Date of Article and/or Notice Unknown"
+    - "Objections by Author(s)"
+    - "Removed"
+    - "Investigation by Company/Institution"
+    - "Author Unresponsive"
+    - "Upgrade/Update of Prior Notice(s)"
+    - "Updated to Retraction"
+    - "Retract and Replace"
+    - "Objections by Third Party"
+    - "Notice - Lack of"
+    - "Investigation by ORI"
+    - "Notice - Unable to Access via current resources"
+    - "Temporary Removal"
+    - "Complaints about Author"
+    - "Updated to Correction"
+    - "Objections by Company/Institution"
+    - "No Further Action"
+    - "Complaints about Third Party"
+    - "Updated to Expression of Concern"
+    - "EOC Lifted"
+    - "Complaints about Company/Institution"
