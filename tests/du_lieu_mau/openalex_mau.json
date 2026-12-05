@@ -1,0 +1,41 @@
+{
+  "2015": {
+    "meta": {"count": 100000, "page": 1, "per_page": 200},
+    "group_by": [
+      {"key": "https://openalex.org/countries/VN", "key_display_name": "Vietnam", "count": 5000},
+      {"key": "https://openalex.org/countries/MY", "key_display_name": "Malaysia", "count": 12000},
+      {"key": "https://openalex.org/countries/SG", "key_display_name": "Singapore", "count": 20000},
+      {"key": "https://openalex.org/countries/TH", "key_display_name": "Thailand", "count": 10000}
+    ]
+  },
+  "2016": {
+    "meta": {"count": 110000, "page": 1, "per_page": 200},
+    "group_by": [
+      {"key": "https://openalex.org/countries/SG", "key_display_name": "Singapore", "count": 25000},
+      {"key": "https://openalex.org/countries/VN", "key_display_name": "Vietnam", "count": 6000}
+    ]
+  },
+  "2021": {
+    "meta": {"count": 150000, "page": 1, "per_page": 200},
+    "group_by": [
+      {"key": "https://openalex.org/countries/ID", "key_display_name": "Indonesia", "count": 50000},
+      {"key": "https://openalex.org/countries/MM", "key_display_name": "Myanmar", "count": 1000}
+    ]
+  },
+  "2022": {
+    "meta": {"count": 160000, "page": 1, "per_page": 200},
+    "group_by": [
+      {"key": "https://openalex.org/countries/VN", "key_display_name": "Vietnam", "count": 10000},
+      {"key": "https://openalex.org/countries/MY", "key_display_name": "Malaysia", "count": 20000},
+      {"key": "https://openalex.org/countries/TW", "key_display_name": "Taiwan", "count": 40000}
+    ]
+  },
+  "2023": {
+    "meta": {"count": 170000, "page": 1, "per_page": 200},
+    "group_by": [
+      {"key": "https://openalex.org/countries/TH", "key_display_name": "Thailand", "count": 15000},
+      {"key": "https://openalex.org/countries/LA", "key_display_name": "Laos", "count": 500},
+      {"key": "https://openalex.org/countries/BN", "key_display_name": "Brunei", "count": 500}
+    ]
+  }
+}
