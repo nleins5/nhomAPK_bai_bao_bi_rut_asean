@@ -3,7 +3,7 @@
 # chi cai dung cac goi ben duoi roi chay `pip freeze > requirements.txt` de ghim
 # chinh xac phien ban trong moi truong cua nhom (khong giu goi thua).
 matplotlib==3.11.2
-numpy==2.5.5
+numpy==2.4.6
 pandas==2.3.3
 pytest==9.2.0
 PyYAML==6.0.4
