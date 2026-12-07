@@ -59,6 +59,35 @@ def xuat_phan_phat(df, cau_hinh: dict, so_dong_tho: int, thong_ke_lam_sach: dict
     bang = xuat_bang(phan_tich.cac_bang(df), cau_hinh)
     duong_dan = cau_hinh["duong_dan"]
     hinh = VeBieuDo(cau_hinh, phan_tich).ve(df, duong_dan["thu_muc_hinh"])
+    return ghi_tom_tat(
+        cau_hinh, so_dong_tho, len(df), thong_ke_lam_sach, nguon_du_lieu,
+        ket_qua, hinh, bang, bat_dau=bat_dau,
+    )
+
+
+def ghi_tom_tat(cau_hinh: dict, so_dong_tho: int, so_dong_sach: int,
+                thong_ke_lam_sach: dict, nguon_du_lieu: list[dict],
+                ket_qua: dict, hinh: list[Path], bang: list[Path], *, bat_dau: float) -> dict:
+    """Ghi ket qua cuoi theo khuon 13 khoa.
+    Tham so:
+        cau_hinh: cau hinh du an.
+        so_dong_tho: so dong Retraction Watch luc nap.
+        so_dong_sach: so dong cua bang phan tich.
+        thong_ke_lam_sach: thong ke cua buoc lam sach.
+        nguon_du_lieu: mo ta cac nguon da dung.
+        ket_qua: cac so lieu tra loi cau hoi.
+        hinh: danh sach duong dan PNG.
+        bang: danh sach duong dan CSV.
+        bat_dau: moc perf_counter luc bat dau lan chay.
+    Tra ve:
+        Noi dung tom tat da ghi.
+    Ngoai le:
+        DuLieuKhongHopLeError: khi so lieu hoac noi luu khong hop le.
+    """
+    duong_dan = cau_hinh["duong_dan"]
+    cac_khoa = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
+    if set(thong_ke_lam_sach) != cac_khoa:
+        raise DuLieuKhongHopLeError("Thong ke lam sach phai co dung bon khoa")
     du_an = cau_hinh["du_an"]
     tom_tat = {
         "nhom": du_an["nhom"],
@@ -66,7 +95,7 @@ def xuat_phan_phat(df, cau_hinh: dict, so_dong_tho: int, thong_ke_lam_sach: dict
         "cau_hoi": du_an["cau_hoi"],
         "nguon_du_lieu": nguon_du_lieu,
         "so_dong_tho": int(so_dong_tho),
-        "so_dong_sach": len(df),
+        "so_dong_sach": int(so_dong_sach),
         "thong_ke_lam_sach": {k: int(v) for k, v in thong_ke_lam_sach.items()},
         "ket_qua": ket_qua,
         "hinh": [p.as_posix() for p in hinh],

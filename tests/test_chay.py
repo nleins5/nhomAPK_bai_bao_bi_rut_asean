@@ -1,0 +1,56 @@
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pandas as pd
+
+import chay
+
+
+def test_chay_tat_ca_voi_du_lieu_mau(bai_nuoc, monkeypatch, tmp_path, capsys):
+    cau_hinh = Path("cau_hinh.yaml").resolve()
+    oa = bai_nuoc.attrs["openalex"]
+    wb = bai_nuoc.attrs["worldbank"]
+    sach = bai_nuoc.rename(columns={"ma_bai": "Record ID", "so_nuoc": "so_quoc_gia_bai"})
+    sach["nhom_ly_do"] = sach["nhom_ly_do"].str.join(";")
+    sach.attrs.clear()
+    rw = pd.DataFrame({"Record ID": ["A", "B", "C", "D"]})
+    nap = SimpleNamespace(
+        nap_du_lieu=lambda _: rw,
+        NapOpenAlex=lambda _: SimpleNamespace(nap=lambda: oa),
+        NapWorldBank=lambda _: SimpleNamespace(nap=lambda: wb),
+    )
+    lam_sach = SimpleNamespace(
+        BoLamSach=lambda _: SimpleNamespace(lam_sach=lambda rw: sach),
+        thong_ke_lam_sach=lambda *_: dict(
+            gia_tri_thieu=0, ban_ghi_trung=0, kieu_sai=0, danh_muc_chuan_hoa=0
+        ),
+        BoGhepNguon=lambda _: SimpleNamespace(ghep=lambda bang, oa, wb: bang),
+    )
+    monkeypatch.setattr(chay, "_mo_mo_dun", lambda ten, _: {"nap": nap,
+                                                          "lam_sach": lam_sach}[ten])
+    monkeypatch.chdir(tmp_path)
+    assert chay.main(["--giai-doan", "tat-ca", "--cau-hinh", str(cau_hinh)]) == 0
+    ket_qua = capsys.readouterr()
+    assert ket_qua.out.splitlines() == [
+        "[xong] nap", "[xong] lam-sach", "[xong] phan-tich", "[xong] bieu-do",
+    ]
+    assert ket_qua.err == ""
+    tep_tom_tat = Path("ket_qua/tom_tat.json")
+    tom_tat = json.loads(tep_tom_tat.read_text(encoding="utf-8"))
+    assert len(tom_tat) == 13 and tom_tat["so_dong_tho"] == 4
+    assert len(tom_tat["hinh"]) == 4 and len(tom_tat["bang"]) == 7
+    assert all(Path(tep).is_file() for tep in tom_tat["hinh"] + tom_tat["bang"])
+    assert tom_tat["ket_qua"]["hang_vn_dem_nguyen_ky_1"] == 1
+    log = Path("ket_qua/nhat_ky.log").read_text(encoding="utf-8")
+    assert "Bat dau nap" in log and "dong vao=" in log
+
+
+def test_chay_phan_tich_thieu_bang_sach(monkeypatch, tmp_path, capsys):
+    cau_hinh = Path("cau_hinh.yaml").resolve()
+    monkeypatch.chdir(tmp_path)
+    assert chay.main(["--giai-doan", "phan-tich", "--cau-hinh", str(cau_hinh)]) == 1
+    ket_qua = capsys.readouterr()
+    assert ket_qua.out == ""
+    assert "bai_rut_asean_sach.csv" in ket_qua.err
+    assert "Traceback" not in ket_qua.err

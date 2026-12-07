@@ -30,6 +30,12 @@ duong_dan:
   thu_muc_bang: "ket_qua/bang"
   tep_tom_tat: "ket_qua/tom_tat.json"
   tep_nhat_ky: "ket_qua/nhat_ky.log"
+  rw_interim: "data/interim/retraction_watch.csv"
+  openalex_interim: "data/interim/openalex.csv"
+  worldbank_interim: "data/interim/worldbank.csv"
+  bai_rut_sach: "data/processed/bai_rut_asean_sach.csv"
+  thong_ke_interim: "data/interim/thong_ke_lam_sach.json"
+  phan_tich_interim: "data/interim/phan_tich.json"
 
 pham_vi:
   nam_bat_dau: 2010
