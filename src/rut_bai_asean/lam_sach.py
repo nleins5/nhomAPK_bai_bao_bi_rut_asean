@@ -1,4 +1,4 @@
-"""Lam sach 4 nhom khuyet tat tren Retraction Watch va thong ke lam sach."""
+"""Lam sach 4 nhom khuyet tat va ghep 3 nguon du lieu cho phan tich."""
 
 import logging
 import re
@@ -450,6 +450,187 @@ class BoLamSach:
         nam_dau = self._pham_vi_cfg["nam_bat_dau"]
         nam_cuoi = self._pham_vi_cfg["nam_ket_thuc"]
         return f"{type(self).__name__}(nam_bat_dau={nam_dau}, nam_ket_thuc={nam_cuoi})"
+
+
+class BoGhepNguon:
+    """Kiem tra khoa duy nhat va ghep left merge OpenAlex, World Bank vao bai_nuoc."""
+
+    def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
+        """Khoi tao bo ghep nguon voi doi tuong cau hinh du an.
+
+        Tham so:
+            cau_hinh: doi tuong CauHinhDuAn chua danh sach ma ASEAN.
+        """
+        self._cau_hinh = cau_hinh if cau_hinh is not None else CauHinhDuAn()
+        self._tap_asean = {
+            str(ma).strip().upper()
+            for ma in self._cau_hinh.pham_vi["asean_iso2"]
+        }
+
+    @staticmethod
+    def _kiem_tra_khoa_duy_nhat(
+        bang: pd.DataFrame,
+        cac_cot_khoa: list[str],
+        ten_nguon: str,
+    ) -> None:
+        """Dam bao cac cot khoa khong thieu va khong trung lap truoc khi merge.
+
+        Ngoai le:
+            DuLieuThuMucError: khi khoa chua gia tri thieu hoac co dong trung khoa.
+        """
+        if bang[cac_cot_khoa].isna().any().any():
+            raise DuLieuThuMucError(
+                f"Nguon '{ten_nguon}' co gia tri thieu tren khoa {cac_cot_khoa}."
+            )
+        if bool(bang.duplicated(subset=cac_cot_khoa).any()):
+            raise DuLieuThuMucError(
+                f"Nguon '{ten_nguon}' bi trung khoa {cac_cot_khoa}."
+            )
+
+    def _chuan_bi_openalex(self, openalex: pd.DataFrame) -> pd.DataFrame:
+        """Kiem tra bang OpenAlex, doi ten nam -> nam_rut va xac nhan khoa duy nhat."""
+        NguonDuLieu.kiem_tra_bang_hop_le(
+            openalex, ["iso2", "nam", "tong_cong_bo"], "OpenAlex"
+        )
+        oa = openalex[["iso2", "nam", "tong_cong_bo"]].copy()
+        oa["iso2"] = oa["iso2"].astype(str).str.strip().str.upper()
+
+        so_nam = pd.to_numeric(oa["nam"], errors="coerce")
+        if so_nam.isna().any() or ((so_nam % 1) != 0).any():
+            raise DuLieuThuMucError("Cot 'nam' trong OpenAlex phai la so nguyen.")
+        oa["nam_rut"] = so_nam.astype("int64")
+        oa = oa.drop(columns=["nam"])
+
+        so_cong_bo = pd.to_numeric(oa["tong_cong_bo"], errors="coerce")
+        if so_cong_bo.isna().any() or (so_cong_bo < 0).any():
+            raise DuLieuThuMucError(
+                "Cot 'tong_cong_bo' trong OpenAlex phai la so khong am."
+            )
+        oa["tong_cong_bo"] = so_cong_bo.astype("int64")
+
+        self._kiem_tra_khoa_duy_nhat(oa, ["iso2", "nam_rut"], "OpenAlex")
+        return oa
+
+    def _chuan_bi_worldbank(self, worldbank: pd.DataFrame) -> pd.DataFrame:
+        """Kiem tra bang World Bank va xac nhan khoa iso2 duy nhat."""
+        cot_wb = ["iso2", "ten_wb", "khu_vuc", "nhom_thu_nhap"]
+        NguonDuLieu.kiem_tra_bang_hop_le(worldbank, cot_wb, "World Bank")
+        wb = worldbank[cot_wb].copy()
+        wb["iso2"] = wb["iso2"].astype(str).str.strip().str.upper()
+        wb = wb[wb["iso2"] != ""].copy()
+        if wb.empty:
+            raise DuLieuRongError("Bang World Bank khong co ma iso2 hop le.")
+
+        for ten_cot in ("ten_wb", "khu_vuc", "nhom_thu_nhap"):
+            wb[ten_cot] = (
+                wb[ten_cot].where(wb[ten_cot].notna(), "").astype(str).str.strip()
+            )
+        self._kiem_tra_khoa_duy_nhat(wb, ["iso2"], "World Bank")
+        return wb
+
+    def ghep(
+        self,
+        bai_nuoc: pd.DataFrame,
+        openalex: pd.DataFrame,
+        worldbank: pd.DataFrame,
+    ) -> pd.DataFrame:
+        """Ghep left merge OpenAlex va World Bank vao bang bai_nuoc, giu nguyen so dong.
+
+        Tham so:
+            bai_nuoc: bang bai rut da lam sach va no theo tung quoc gia.
+            openalex: bang tong cong bo theo (iso2, nam) tu NapOpenAlex.
+            worldbank: bang danh muc 217 nen kinh te tu NapWorldBank.
+
+        Tra ve:
+            Bang hoan chinh co du cot cua A, B, C kem co `la_asean` va hai bang
+            tham chieu gan trong `attrs` ('openalex', 'worldbank').
+
+        Ngoai le:
+            DuLieuRongError: khi bat ky bang dau vao nao rong.
+            ThieuCotError: khi thieu cot khoa can thiet de ghep.
+            DuLieuThuMucError: khi khoa ben phai bi trung hoac so dong bi thay doi.
+        """
+        NguonDuLieu.kiem_tra_bang_hop_le(
+            bai_nuoc, ["Record ID", "iso2", "nam_rut"], "bai_nuoc"
+        )
+        trai = bai_nuoc.copy(deep=True)
+        trai["iso2"] = trai["iso2"].astype(str).str.strip().str.upper()
+        so_nam_trai = pd.to_numeric(trai["nam_rut"], errors="coerce")
+        if so_nam_trai.isna().any() or ((so_nam_trai % 1) != 0).any():
+            raise DuLieuThuMucError("Cot 'nam_rut' trong bai_nuoc phai la so nguyen.")
+        trai["nam_rut"] = so_nam_trai.astype("int64")
+
+        oa = self._chuan_bi_openalex(openalex)
+        wb = self._chuan_bi_worldbank(worldbank)
+
+        so_dong_goc = len(trai)
+        ghep_oa = trai.merge(
+            oa,
+            on=["iso2", "nam_rut"],
+            how="left",
+            validate="many_to_one",
+        )
+        if len(ghep_oa) != so_dong_goc:
+            raise DuLieuThuMucError(
+                "Phep left merge voi OpenAlex lam thay doi so dong bai_nuoc."
+            )
+        ghep_oa["tong_cong_bo"] = ghep_oa["tong_cong_bo"].astype("Int64")
+
+        mat_na_thieu_oa = ghep_oa["tong_cong_bo"].isna()
+        cap_thieu_oa = (
+            ghep_oa.loc[mat_na_thieu_oa, ["iso2", "nam_rut"]]
+            .drop_duplicates()
+            .sort_values(["iso2", "nam_rut"])
+            .to_dict("records")
+        )
+        _LOGGER.info(
+            "Left merge bai_nuoc x OpenAlex: len_trai=%d, len_phai=%d, "
+            "len_ket_qua=%d, so_dong_thieu_mau_so=%d, cap_thieu=%s.",
+            so_dong_goc,
+            len(oa),
+            len(ghep_oa),
+            int(mat_na_thieu_oa.sum()),
+            cap_thieu_oa,
+        )
+
+        hoan_chinh = ghep_oa.merge(
+            wb,
+            on="iso2",
+            how="left",
+            validate="many_to_one",
+        )
+        if len(hoan_chinh) != so_dong_goc:
+            raise DuLieuThuMucError(
+                "Phep left merge voi World Bank lam thay doi so dong bai_nuoc."
+            )
+
+        mat_na_thieu_wb = hoan_chinh["ten_wb"].isna()
+        ma_ngoai_wb = sorted(
+            hoan_chinh.loc[mat_na_thieu_wb, "iso2"].dropna().unique().tolist()
+        )
+        _LOGGER.info(
+            "Left merge (A+B) x World Bank: len_trai=%d, len_phai=%d, "
+            "len_ket_qua=%d, so_dong_ngoai_wb=%d, so_ma_ngoai_wb=%d, ma=%s.",
+            len(ghep_oa),
+            len(wb),
+            len(hoan_chinh),
+            int(mat_na_thieu_wb.sum()),
+            len(ma_ngoai_wb),
+            ma_ngoai_wb,
+        )
+
+        hoan_chinh["la_asean"] = hoan_chinh["iso2"].isin(self._tap_asean)
+        hoan_chinh.attrs["openalex"] = openalex.copy(deep=True)
+        hoan_chinh.attrs["worldbank"] = worldbank.copy(deep=True)
+        return hoan_chinh
+
+    def __repr__(self) -> str:
+        """Chuoi bieu dien doi tuong BoGhepNguon kem so nuoc ASEAN trong cau hinh.
+
+        Tra ve:
+            Chuoi mo ta BoGhepNguon(so_nuoc_asean=...).
+        """
+        return f"{type(self).__name__}(so_nuoc_asean={len(self._tap_asean)})"
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
