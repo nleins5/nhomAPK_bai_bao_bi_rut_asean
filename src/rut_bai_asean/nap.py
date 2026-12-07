@@ -1,6 +1,7 @@
 """Cac lop nap du lieu tho va bo dem REST API cua du an."""
 
 import json  # Doc va ghi du lieu JSON cho bo dem API
+import logging  # Ghi nhat ky nap du lieu thay cho print()
 from pathlib import Path
 import time  # Tam nghi giua cac lan goi API de tranh vuot gioi han tan suat
 
@@ -14,6 +15,8 @@ from .lop_co_so import (
     LoiApiError,
     NguonDuLieu,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class BoDemAPI:
@@ -161,22 +164,26 @@ class NapRetractionWatch(NguonDuLieu):
 
     def __init__(
         self,
-        cau_hinh: CauHinhDuAn,
-        duong_dan_tep: str | Path | None = None,
+        duong_dan: str | Path | CauHinhDuAn | None = None,
+        cau_hinh: CauHinhDuAn | None = None,
     ) -> None:
         """Khoi tao bo nap Retraction Watch.
 
         Tham so:
+            duong_dan: Duong dan tep CSV (hoac CauHinhDuAn neu dung duong dan mac dinh).
             cau_hinh: Doi tuong CauHinhDuAn chua danh sach cot va duong dan.
-            duong_dan_tep: Duong dan tuy chon ghi de tep CSV trong cau hinh.
         """
         super().__init__("Retraction Watch")
-        self._cau_hinh = cau_hinh
-        self._duong_dan = (
-            Path(duong_dan_tep)
-            if duong_dan_tep is not None
-            else cau_hinh.lay_duong_dan("retraction_watch_tho")
-        )
+        if isinstance(duong_dan, CauHinhDuAn):
+            self._cau_hinh = duong_dan
+            self._duong_dan = duong_dan.lay_duong_dan("retraction_watch_tho")
+        else:
+            self._cau_hinh = cau_hinh if cau_hinh is not None else CauHinhDuAn()
+            self._duong_dan = (
+                Path(duong_dan)
+                if duong_dan is not None
+                else self._cau_hinh.lay_duong_dan("retraction_watch_tho")
+            )
 
     def nap(self) -> pd.DataFrame:
         """Doc CSV Retraction Watch, xoa cot Author/rac va kiem tra cot bat buoc.
@@ -191,20 +198,28 @@ class NapRetractionWatch(NguonDuLieu):
         """
         tep = self.kiem_tra_tep_ton_tai(self._duong_dan, duoi_hop_le=".csv")
         try:
-            # dtype=str va low_memory=False de giu nguyen chuoi, tranh canh bao kieu hon hop
-            df = pd.read_csv(tep, dtype=str, encoding="utf-8", low_memory=False)
+            # dtype=str va keep_default_na=False de giu nguyen "0", "Unavailable", "Unknown"
+            df = pd.read_csv(
+                tep,
+                dtype=str,
+                keep_default_na=False,
+                encoding="utf-8",
+                low_memory=False,
+            )
         except pd.errors.EmptyDataError as loi:
             raise DuLieuRongError(f"Tep CSV '{tep}' khong co du lieu.") from loi
         except (OSError, pd.errors.ParserError, UnicodeDecodeError) as loi:
             raise DuLieuThuMucError(f"Loi doc tep CSV '{tep}': {loi}") from loi
 
         cot_loai = list(self._cau_hinh.lam_sach.get("cot_loai_bo_khi_nap", []))
-        if cot_loai:
-            # errors='ignore' de bo qua an toan neu tep mau khong co cot rac Unnamed: 20
-            df = df.drop(columns=cot_loai, errors="ignore")
+        if "" not in cot_loai:
+            cot_loai.append("")
+        # errors='ignore' de bo qua an toan neu tep mau khong co cot rac Unnamed: 20
+        df = df.drop(columns=cot_loai, errors="ignore")
 
         cot_bat_buoc = list(self._cau_hinh.lam_sach["cot_bat_buoc_rw"])
         self.kiem_tra_bang_hop_le(df, cot_bat_buoc, self.ten_nguon)
+        _LOGGER.info("Da nap %d dong x %d cot tu '%s'.", len(df), len(df.columns), tep)
         return df
 
 
@@ -430,3 +445,18 @@ class NapWorldBank(NguonDuLieu):
             self.ten_nguon,
         )
         return df
+
+
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
+    """Ham vo mong nap du lieu tho Retraction Watch tu duong dan tep CSV.
+
+    Tham so:
+        duong_dan: Duong dan toi tep CSV Retraction Watch.
+
+    Tra ve:
+        Bang pandas.DataFrame tho da loai bo cot Author va cot rac.
+
+    Ngoai le:
+        DuLieuThuMucError: Khi tep khong ton tai, sai dinh dang hoac thieu cot.
+    """
+    return NapRetractionWatch(duong_dan).nap()
