@@ -52,17 +52,18 @@ pham_vi:
     - "TH"  # Thailand
     - "VN"  # Viet Nam
   quoc_gia_trong_tam: "VN"
+  # Ten hien thi tren bieu do (co dau tieng Viet, ma hoa UTF-8).
   ten_hien_thi_asean:
     BN: "Brunei"
     KH: "Campuchia"
     ID: "Indonesia"
-    LA: "Lao"
+    LA: "Lào"
     MY: "Malaysia"
     MM: "Myanmar"
     PH: "Philippines"
     SG: "Singapore"
-    TH: "Thai Lan"
-    VN: "Viet Nam"
+    TH: "Thái Lan"
+    VN: "Việt Nam"
 
 api:
   cho_phep_goi_mang: false  # Mac dinh chay offline tu bo dem data/raw/ (muc 5.3)
@@ -451,14 +452,15 @@ anh_xa_quoc_gia:
 nhom_ly_do_loai_tru_khi_xep_hang:
   - "thu_tuc_khong_ro"
 
+# Ten hien thi tren bieu do (co dau tieng Viet); khoa ben trai giu nguyen vi la ma nhom.
 ten_hien_thi_nhom_ly_do:
-  paper_mill_va_ai: "Paper mill & noi dung may sinh"
-  thao_tung_phan_bien: "Thao tung phan bien & bien tap"
-  gian_lan_du_lieu_hinh_anh: "Gian lan & bat thuong du lieu/hinh anh"
-  dao_van_va_trung_lap: "Dao van, trich dan & trung lap"
-  vi_pham_dao_duc_tac_quyen: "Vi pham dao duc, tac quyen & phap ly"
-  sai_sot_khoa_hoc_va_nha_xuat_ban: "Sai sot trung thuc & loi nha xuat ban"
-  thu_tuc_khong_ro: "Thu tuc dieu tra & thong bao khong ro"
+  paper_mill_va_ai: "Paper mill & nội dung máy sinh"
+  thao_tung_phan_bien: "Thao túng phản biện & biên tập"
+  gian_lan_du_lieu_hinh_anh: "Gian lận & bất thường dữ liệu/hình ảnh"
+  dao_van_va_trung_lap: "Đạo văn, trích dẫn & trùng lặp"
+  vi_pham_dao_duc_tac_quyen: "Vi phạm đạo đức, tác quyền & pháp lý"
+  sai_sot_khoa_hoc_va_nha_xuat_ban: "Sai sót trung thực & lỗi nhà xuất bản"
+  thu_tuc_khong_ro: "Thủ tục điều tra & thông báo không rõ"
 
 anh_xa_ly_do:
   paper_mill_va_ai:
