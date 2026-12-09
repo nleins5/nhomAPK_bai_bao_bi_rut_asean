@@ -28,7 +28,7 @@ class BoDemAPI:
         Tham so:
             cau_hinh: Doi tuong CauHinhDuAn da duoc kiem tra hop le.
         """
-        api_cfg = cau_hinh.api
+        api_cfg = cau_hinh["api"] if "api" in cau_hinh else {}
         self._cho_phep_goi_mang: bool = bool(api_cfg.get("cho_phep_goi_mang", False))
         self._thoi_gian_cho: float = float(api_cfg.get("thoi_gian_cho_giay", 60))
         self._so_lan_thu_lai: int = max(1, int(api_cfg.get("so_lan_thu_lai", 3)))
@@ -211,13 +211,13 @@ class NapRetractionWatch(NguonDuLieu):
         except (OSError, pd.errors.ParserError, UnicodeDecodeError) as loi:
             raise DuLieuThuMucError(f"Loi doc tep CSV '{tep}': {loi}") from loi
 
-        cot_loai = list(self._cau_hinh.lam_sach.get("cot_loai_bo_khi_nap", []))
+        cot_loai = list(self._cau_hinh["lam_sach"].get("cot_loai_bo_khi_nap", []))
         if "" not in cot_loai:
             cot_loai.append("")
         # errors='ignore' de bo qua an toan neu tep mau khong co cot rac Unnamed: 20
         df = df.drop(columns=cot_loai, errors="ignore")
 
-        cot_bat_buoc = list(self._cau_hinh.lam_sach["cot_bat_buoc_rw"])
+        cot_bat_buoc = list(self._cau_hinh["lam_sach"]["cot_bat_buoc_rw"])
         self.kiem_tra_bang_hop_le(df, cot_bat_buoc, self.ten_nguon)
         _LOGGER.info("Da nap %d dong x %d cot tu '%s'.", len(df), len(df.columns), tep)
         return df
@@ -250,12 +250,12 @@ class NapOpenAlex(NguonDuLieu):
 
     def _tai_tu_api(self) -> dict[str, object]:
         """Tai du lieu OpenAlex tung nam trong pham vi va luu vao bo dem."""
-        oa_cfg = self._cau_hinh.api["openalex"]
+        oa_cfg = self._cau_hinh["api"]["openalex"]
         url = str(oa_cfg["url"])
         group_by = str(oa_cfg["group_by"])
         per_page = int(oa_cfg["per_page"])
-        nam_dau = int(self._cau_hinh.pham_vi["nam_bat_dau"])
-        nam_cuoi = int(self._cau_hinh.pham_vi["nam_ket_thuc"])
+        nam_dau = int(self._cau_hinh["pham_vi"]["nam_bat_dau"])
+        nam_cuoi = int(self._cau_hinh["pham_vi"]["nam_ket_thuc"])
 
         ket_qua: dict[str, object] = {}
         for nam in range(nam_dau, nam_cuoi + 1):
@@ -352,7 +352,7 @@ class NapWorldBank(NguonDuLieu):
 
     def _tai_phan_trang(self) -> list[object]:
         """Tai toan bo cac trang quoc gia tu World Bank API va luu bo dem."""
-        wb_cfg = self._cau_hinh.api["worldbank"]
+        wb_cfg = self._cau_hinh["api"]["worldbank"]
         url = str(wb_cfg["url"])
         dinh_dang = str(wb_cfg.get("format", "json"))
         per_page = int(wb_cfg.get("per_page", 50))
@@ -398,7 +398,7 @@ class NapWorldBank(NguonDuLieu):
         if not isinstance(du_lieu, list):
             raise LoiApiError("Cau truc JSON World Bank phai la danh sach cac trang.")
 
-        wb_cfg = self._cau_hinh.api["worldbank"]
+        wb_cfg = self._cau_hinh["api"]["worldbank"]
         ma_khu_vuc_loai = str(wb_cfg.get("region_id_loai_bo", "NA")).strip()
 
         cac_dong: list[dict[str, str]] = []

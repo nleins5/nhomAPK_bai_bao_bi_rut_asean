@@ -36,6 +36,17 @@ def test_cau_hinh_hop_le(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not cfg.lay_duong_dan("retraction_watch_tho").is_absolute()
 
 
+def test_cau_hinh_getitem_va_contains(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kiem tra toan tu [] (__getitem__) va in (__contains__) cua CauHinhDuAn."""
+    monkeypatch.chdir(THU_MUC_GOC)
+    cfg = CauHinhDuAn("cau_hinh.yaml")
+    assert "api" in cfg
+    assert "khong_ton_tai" not in cfg
+    assert cfg["du_an"]["nhom"] == "APK"
+    with pytest.raises(CauHinhError):
+        _ = cfg["khong_ton_tai"]
+
+
 def test_cau_hinh_thieu_tep(tmp_path: Path) -> None:
     """Nem CauHinhError khi tep cau hinh khong ton tai."""
     with pytest.raises(CauHinhError):
@@ -55,7 +66,7 @@ def test_cau_hinh_duong_dan_tuyet_doi(tmp_path: Path) -> None:
         CauHinhDuAn(tep_sai)
 
 
-def test_nap_retraction_watch_mau(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_nap_du_lieu_csv_hop_le(monkeypatch: pytest.MonkeyPatch) -> None:
     """Nap tep mau Retraction Watch: du 11 dong, xoa Author/rac, giu chuoi '0'."""
     monkeypatch.chdir(THU_MUC_GOC)
     df = nap_du_lieu(THU_MUC_MAU / "retraction_watch_mau.csv")
@@ -66,7 +77,7 @@ def test_nap_retraction_watch_mau(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "0" in set(df["OriginalPaperPubMedID"])
 
 
-def test_nap_retraction_watch_bang_rong(
+def test_nap_du_lieu_bang_rong(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -79,10 +90,10 @@ def test_nap_retraction_watch_bang_rong(
     tep_rong.write_text(dong_tieu_de + "\n", encoding="utf-8")
 
     with pytest.raises(DuLieuRongError):
-        NapRetractionWatch(tep_rong).nap()
+        nap_du_lieu(tep_rong)
 
 
-def test_nap_retraction_watch_thieu_cot(
+def test_nap_du_lieu_thieu_cot_bat_buoc(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -93,22 +104,22 @@ def test_nap_retraction_watch_thieu_cot(
     df.drop(columns=["Country"]).to_csv(tep_thieu, index=False)
 
     with pytest.raises(ThieuCotError):
-        NapRetractionWatch(tep_thieu).nap()
+        nap_du_lieu(tep_thieu)
 
 
-def test_nap_retraction_watch_khong_ton_tai_hoac_sai_duoi(
+def test_nap_du_lieu_khong_ton_tai_hoac_sai_duoi(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     """Nem DuLieuThuMucError khi tep khong ton tai hoac sai duoi .txt."""
     monkeypatch.chdir(THU_MUC_GOC)
     with pytest.raises(DuLieuThuMucError):
-        NapRetractionWatch(tmp_path / "khong_co.csv").nap()
+        nap_du_lieu(tmp_path / "khong_co.csv")
 
     tep_txt = tmp_path / "sai_duoi.txt"
     tep_txt.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(DuLieuThuMucError):
-        NapRetractionWatch(tep_txt).nap()
+        nap_du_lieu(tep_txt)
 
 
 def test_nap_openalex_mau(monkeypatch: pytest.MonkeyPatch) -> None:

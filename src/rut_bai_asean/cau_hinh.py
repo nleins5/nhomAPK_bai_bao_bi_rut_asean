@@ -199,6 +199,31 @@ class CauHinhDuAn:
             raise CauHinhError(f"Khong tim thay khoa duong dan '{ten_khoa}' trong cau hinh.")
         return Path(muc[ten_khoa])
 
+    def __getitem__(self, ten_muc: str) -> object:
+        """Truy cap nhanh mot muc cap mot bang cu phap cau_hinh[ten_muc].
+
+        Tham so:
+            ten_muc: Ten khoa cap mot trong cau_hinh.yaml.
+
+        Tra ve:
+            Gia tri cua muc tuong ung trong tep cau hinh.
+
+        Ngoai le:
+            CauHinhError: Khi khong tim thay ten_muc trong cau hinh.
+        """
+        return self.lay_muc(ten_muc)
+
+    def __contains__(self, ten_muc: object) -> bool:
+        """Kiem tra muc cap mot co ton tai trong cau hinh hay khong ('muc' in cfg).
+
+        Tham so:
+            ten_muc: Ten khoa can kiem tra.
+
+        Tra ve:
+            True neu ten_muc la chuoi co trong cau hinh, nguoc lai False.
+        """
+        return isinstance(ten_muc, str) and ten_muc in self._du_lieu
+
     def __repr__(self) -> str:
         """Chuoi mo ta tom tat doi tuong cau hinh du an.
 
