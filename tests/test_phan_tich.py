@@ -83,3 +83,23 @@ def test_tra_loi_cau_hoi_theo_tu_dien_du_lieu(bai_nuoc):
     bang_nhom = bai_nuoc.rename(columns={"ma_bai": "Record ID", "so_nuoc": "so_quoc_gia_bai"})
     bang_nhom["nhom_ly_do"] = bang_nhom["nhom_ly_do"].str.join("; ")
     assert tra_loi_cau_hoi(bang_nhom) == ket_qua
+
+
+def test_tong_hop_ly_do_moi_bai_mot_lan(bai_nuoc):
+    bang = tong_hop(bai_nuoc, ["ky", "nhom_ly_do"]).set_index(["ky", "nhom_ly_do"])
+    gian_lan = bang.loc[(1, "gian_lan_du_lieu_hinh_anh")]
+    assert gian_lan["dem_nguyen"] == 2
+    assert gian_lan["dem_phan_so"] == pytest.approx(2)
+    theo_nuoc = tong_hop(bai_nuoc, ["iso2", "nhom_ly_do"]).set_index(["iso2", "nhom_ly_do"])
+    assert theo_nuoc.loc[("VN", "gian_lan_du_lieu_hinh_anh"), "dem_nguyen"] == 3
+
+
+def test_tong_hop_khong_cong_trung_mau_so(bai_nuoc):
+    truoc = tong_hop(bai_nuoc, ["iso2", "ky"])
+    bang = bai_nuoc.copy()
+    bang.attrs = {}
+    bang = pd.concat([bang, bang.iloc[[0, 3]]], ignore_index=True)
+    bang["tong_cong_bo"] = 100
+    bang.attrs = bai_nuoc.attrs
+    pd.testing.assert_frame_equal(tong_hop(bang, ["iso2", "ky"]), truoc)
+    assert tra_loi_cau_hoi(bang) == tra_loi_cau_hoi(bai_nuoc)
