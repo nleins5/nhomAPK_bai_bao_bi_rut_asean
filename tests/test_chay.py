@@ -1,4 +1,5 @@
 import json
+import warnings
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -20,8 +21,12 @@ def test_chay_tat_ca_voi_du_lieu_mau(bai_nuoc, monkeypatch, tmp_path, capsys):
         NapOpenAlex=lambda _: SimpleNamespace(nap=lambda: oa),
         NapWorldBank=lambda _: SimpleNamespace(nap=lambda: wb),
     )
+    def lam_sach_co_canh_bao(rw):
+        warnings.warn("canh bao thu", UserWarning)
+        return sach
+
     lam_sach = SimpleNamespace(
-        BoLamSach=lambda _: SimpleNamespace(lam_sach=lambda rw: sach),
+        BoLamSach=lambda _: SimpleNamespace(lam_sach=lam_sach_co_canh_bao),
         thong_ke_lam_sach=lambda *_: dict(
             gia_tri_thieu=0, ban_ghi_trung=0, kieu_sai=0, danh_muc_chuan_hoa=0
         ),
@@ -38,12 +43,18 @@ def test_chay_tat_ca_voi_du_lieu_mau(bai_nuoc, monkeypatch, tmp_path, capsys):
     assert ket_qua.err == ""
     tep_tom_tat = Path("ket_qua/tom_tat.json")
     tom_tat = json.loads(tep_tom_tat.read_text(encoding="utf-8"))
-    assert len(tom_tat) == 13 and tom_tat["so_dong_tho"] == 4
+    assert set(tom_tat) == {
+        "nhom", "thanh_vien", "cau_hoi", "nguon_du_lieu", "so_dong_tho", "so_dong_sach",
+        "thong_ke_lam_sach", "ket_qua", "hinh", "bang", "seed", "phien_ban_python",
+        "thoi_gian_chay_giay",
+    }
+    assert tom_tat["so_dong_tho"] == 4
     assert len(tom_tat["hinh"]) == 4 and len(tom_tat["bang"]) == 7
     assert all(Path(tep).is_file() for tep in tom_tat["hinh"] + tom_tat["bang"])
     assert tom_tat["ket_qua"]["hang_vn_dem_nguyen_ky_1"] == 1
     log = Path("ket_qua/nhat_ky.log").read_text(encoding="utf-8")
     assert "Bat dau nap" in log and "dong vao=" in log
+    assert "canh bao thu" in log
 
 
 def test_chay_phan_tich_thieu_bang_sach(monkeypatch, tmp_path, capsys):
