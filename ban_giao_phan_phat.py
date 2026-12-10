@@ -9,6 +9,8 @@ from rut_bai_asean.bieu_do import VeBieuDo
 from rut_bai_asean.lop_co_so import DuLieuKhongHopLeError
 from rut_bai_asean.phan_tich import PhanTichRutBai
 
+CAC_KHOA_THONG_KE = ["gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"]
+
 
 def xuat_bang(cac_bang: dict, cau_hinh: dict) -> list[Path]:
     """Ghi cac bang thong ke ra CSV.
@@ -20,8 +22,7 @@ def xuat_bang(cac_bang: dict, cau_hinh: dict) -> list[Path]:
     Ngoai le:
         DuLieuKhongHopLeError: khi ten tep sai hoac khong ghi duoc.
     """
-    duong_dan = cau_hinh["duong_dan"]
-    thu_muc = Path(duong_dan["thu_muc_bang"])
+    thu_muc = Path(cau_hinh["duong_dan"]["thu_muc_bang"])
     tep_ra = []
     try:
         thu_muc.mkdir(parents=True, exist_ok=True)
@@ -37,7 +38,7 @@ def xuat_bang(cac_bang: dict, cau_hinh: dict) -> list[Path]:
 
 
 def xuat_phan_phat(df, cau_hinh: dict, so_dong_tho: int, thong_ke_lam_sach: dict,
-                  nguon_du_lieu: list[dict], *, bat_dau: float) -> dict:
+                   nguon_du_lieu: list[dict], *, bat_dau: float) -> dict:
     """Ghi bang, hinh va tom tat sau khi nhom da nap va lam sach.
     Tham so:
         df: bang bai-nuoc, kem attrs openalex va worldbank.
@@ -51,18 +52,12 @@ def xuat_phan_phat(df, cau_hinh: dict, so_dong_tho: int, thong_ke_lam_sach: dict
     Ngoai le:
         DuLieuThuMucError: khi dau vao hoac tep dau ra khong hop le.
     """
-    cac_khoa = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
-    if set(thong_ke_lam_sach) != cac_khoa:
-        raise DuLieuKhongHopLeError("Thong ke lam sach phai co dung bon khoa")
     phan_tich = PhanTichRutBai(cau_hinh)
     ket_qua = phan_tich.tra_loi(df)
     bang = xuat_bang(phan_tich.cac_bang(df), cau_hinh)
-    duong_dan = cau_hinh["duong_dan"]
-    hinh = VeBieuDo(cau_hinh, phan_tich).ve(df, duong_dan["thu_muc_hinh"])
-    return ghi_tom_tat(
-        cau_hinh, so_dong_tho, len(df), thong_ke_lam_sach, nguon_du_lieu,
-        ket_qua, hinh, bang, bat_dau=bat_dau,
-    )
+    hinh = VeBieuDo(cau_hinh, phan_tich).ve(df, cau_hinh["duong_dan"]["thu_muc_hinh"])
+    return ghi_tom_tat(cau_hinh, so_dong_tho, len(df), thong_ke_lam_sach, nguon_du_lieu,
+                       ket_qua, hinh, bang, bat_dau=bat_dau)
 
 
 def ghi_tom_tat(cau_hinh: dict, so_dong_tho: int, so_dong_sach: int,
@@ -84,11 +79,10 @@ def ghi_tom_tat(cau_hinh: dict, so_dong_tho: int, so_dong_sach: int,
     Ngoai le:
         DuLieuKhongHopLeError: khi so lieu hoac noi luu khong hop le.
     """
-    duong_dan = cau_hinh["duong_dan"]
-    cac_khoa = {"gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"}
-    if set(thong_ke_lam_sach) != cac_khoa:
+    if sorted(thong_ke_lam_sach) != sorted(CAC_KHOA_THONG_KE):
         raise DuLieuKhongHopLeError("Thong ke lam sach phai co dung bon khoa")
     du_an = cau_hinh["du_an"]
+    # Dung 13 khoa cap ngoai theo de
     tom_tat = {
         "nhom": du_an["nhom"],
         "thanh_vien": du_an["thanh_vien"],
@@ -96,19 +90,20 @@ def ghi_tom_tat(cau_hinh: dict, so_dong_tho: int, so_dong_sach: int,
         "nguon_du_lieu": nguon_du_lieu,
         "so_dong_tho": int(so_dong_tho),
         "so_dong_sach": int(so_dong_sach),
-        "thong_ke_lam_sach": {k: int(v) for k, v in thong_ke_lam_sach.items()},
+        "thong_ke_lam_sach": {khoa: int(so) for khoa, so in thong_ke_lam_sach.items()},
         "ket_qua": ket_qua,
-        "hinh": [p.as_posix() for p in hinh],
-        "bang": [p.as_posix() for p in bang],
+        "hinh": [tep.as_posix() for tep in hinh],
+        "bang": [tep.as_posix() for tep in bang],
         "seed": du_an["seed"],
         "phien_ban_python": platform.python_version(),
         "thoi_gian_chay_giay": round(perf_counter() - bat_dau, 2),
     }
-    tep = Path(duong_dan["tep_tom_tat"])
+    tep = Path(cau_hinh["duong_dan"]["tep_tom_tat"])
     try:
         tep.parent.mkdir(parents=True, exist_ok=True)
-        tep.write_text(json.dumps(tom_tat, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
-                       encoding="utf-8")
+        with open(tep, "w", encoding="utf-8") as f:
+            json.dump(tom_tat, f, ensure_ascii=False, allow_nan=False, indent=2)
+            f.write("\n")
     except OSError as loi:
         raise DuLieuKhongHopLeError(f"Khong ghi duoc {tep}: {loi}") from loi
     return tom_tat
