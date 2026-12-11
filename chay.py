@@ -1,6 +1,7 @@
 """Diem vao chuong trinh phan tich bai bao bi rut."""
 
 import argparse
+import importlib
 import json
 import logging
 import platform
@@ -33,10 +34,8 @@ CAC_KHOA_THONG_KE = ["gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chu
 def _mo_mo_dun(ten, giai_doan):
     """Import nap.py hoac lam_sach.py cua nhom; thieu tep thi bao loi de hieu."""
     try:
-        if ten == "nap":
-            import rut_bai_asean.nap as mo_dun
-        else:
-            import rut_bai_asean.lam_sach as mo_dun
+        # Ham lam_sach trong __init__ trung ten mo dun nen phai nap theo duong dan
+        mo_dun = importlib.import_module(f"rut_bai_asean.{ten}")
     except ModuleNotFoundError as loi:
         raise DuLieuThuMucError(
             f"Giai doan {giai_doan} can src/rut_bai_asean/{ten}.py cua nhom ({loi})."

@@ -65,3 +65,12 @@ def test_chay_phan_tich_thieu_bang_sach(monkeypatch, tmp_path, capsys):
     assert ket_qua.out == ""
     assert "bai_rut_asean_sach.csv" in ket_qua.err
     assert "Traceback" not in ket_qua.err
+
+
+def test_doc_csv_giu_ma_na_cua_namibia(tmp_path):
+    tep = tmp_path / "bang.csv"
+    chay._ghi_csv(tep, pd.DataFrame({"iso2": ["NA", "VN", None], "tong_cong_bo": [1, 2, None]}))
+    bang = chay._doc_csv(tep)
+    assert bang["iso2"].iloc[0] == "NA"
+    assert pd.isna(bang["iso2"].iloc[2])
+    assert pd.isna(bang["tong_cong_bo"].iloc[2])
