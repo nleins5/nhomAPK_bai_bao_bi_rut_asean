@@ -33,9 +33,17 @@ class VeBieuDo:
         dau, cuoi = self._ky[ky - 1]
         return f"{dau}–{cuoi}"
 
-    def _ten_cac_nuoc(self):
-        """Ten hien thi cua 10 nuoc ASEAN, dung thu tu cau hinh."""
-        return [self._ten_nuoc.get(ma, ma) for ma in self._asean]
+    def _ten_cac_nuoc(self, cac_ma=None):
+        """Ten hien thi cua cac nuoc, mac dinh theo thu tu cau hinh."""
+        if cac_ma is None:
+            cac_ma = self._asean
+        return [self._ten_nuoc.get(ma, ma) for ma in cac_ma]
+
+    def _thu_tu_theo_ty_le(self, xep_hang, cot):
+        """Xep nuoc theo ty le ky 2 tang dan (cao nhat nam tren cung hinh)."""
+        ky_2 = xep_hang[xep_hang["ky"] == 2].set_index("iso2")[cot]
+        ky_2 = ky_2.reindex(self._asean)
+        return ky_2.sort_values(na_position="first", kind="stable").index.tolist()
 
     def _h1(self, bang):
         """Hinh 1: ty le tung nuoc canh chuan nhom thu nhap, moi ky mot o."""
@@ -44,22 +52,25 @@ class VeBieuDo:
         cot = "ty_le_dem_nguyen"
         nhom_cua_nuoc = dict(zip(bang["quoc_gia"]["iso2"], bang["quoc_gia"]["nhom_thu_nhap"]))
         vi_tri = np.arange(len(self._asean))
+        thu_tu = self._thu_tu_theo_ty_le(bang["xep_hang"], cot)
         for ky, truc in zip([1, 2], cac_truc):
             xep_hang = bang["xep_hang"][bang["xep_hang"]["ky"] == ky]
             ty_le = dict(zip(xep_hang["iso2"], xep_hang[cot]))
             thu_nhap = bang["thu_nhap"][bang["thu_nhap"]["ky"] == ky]
             chuan_nhom = dict(zip(thu_nhap["nhom_thu_nhap"], thu_nhap[cot]))
 
-            ty_le_nuoc = [ty_le.get(ma, np.nan) for ma in self._asean]
-            chuan = [chuan_nhom.get(nhom_cua_nuoc.get(ma), np.nan) for ma in self._asean]
+            ty_le_nuoc = [ty_le.get(ma, np.nan) for ma in thu_tu]
+            chuan = [chuan_nhom.get(nhom_cua_nuoc.get(ma), np.nan) for ma in thu_tu]
             truc.barh(vi_tri, ty_le_nuoc, color=self._mau[f"ky_{ky}"], label="Tỷ lệ quốc gia")
             truc.scatter(chuan, vi_tri, marker="D", color=self._mau["nguong_wb"], zorder=3,
                          label="Chuẩn theo nhóm thu nhập")
-            truc.set_yticks(vi_tri, self._ten_cac_nuoc())
+            truc.set_yticks(vi_tri, self._ten_cac_nuoc(thu_tu))
             truc.set_xlim(0, None)
             truc.set_xlabel(self._don_vi)
             truc.set_title(self._nhan_ky(ky))
-            truc.legend(loc="best")
+        # Chu giai dat ngoai o ve de khong che diem chuan
+        cac_hinh_ve, cac_nhan = cac_truc[0].get_legend_handles_labels()
+        fig.legend(cac_hinh_ve, cac_nhan, loc="outside lower center", ncols=2)
         fig.suptitle("Tỷ lệ rút bài ở ASEAN và chuẩn nhóm thu nhập World Bank (đếm nguyên)")
         return fig
 
@@ -146,7 +157,7 @@ class VeBieuDo:
         Tra ve:
             Danh sach duong dan bon hinh.
         Ngoai le:
-            DuAnError: khi du lieu hoac tep dau ra khong hop le.
+            DuLieuThuMucError: khi du lieu hoac tep dau ra khong hop le.
         """
         bang = self._phan_tich.cac_bang(df)
         thu_muc = Path(thu_muc_ra)
@@ -176,7 +187,7 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     Tra ve:
         Danh sach duong dan PNG.
     Ngoai le:
-        DuAnError: khi dau vao hoac thu muc khong hop le.
+        DuLieuThuMucError: khi dau vao hoac thu muc khong hop le.
     """
     cau_hinh = _cau_hinh_phan_tich()
     return VeBieuDo(cau_hinh, PhanTichRutBai(cau_hinh)).ve(df, thu_muc_ra)
