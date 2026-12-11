@@ -6,7 +6,7 @@ Tài liệu mô tả đầy đủ ý nghĩa, kiểu dữ liệu, đơn vị đo 
 
 ## 1. Nguồn A — Retraction Watch CSV (`data/raw/retraction_watch.csv`)
 
-- **Quy mô thực đo (bản chốt):** `74.070` dòng × `21` cột (`68.335.726` bytes; SHA-256: `6db839a1b0a8b213253ddff086a89f7a2f92189aa2c0ad8595599ed30c8a656a`).
+- **Quy mô thực đo (bản chốt):** `74.070` dòng × `21` cột (`68.335.726` bytes; SHA-256: `6db839a1b0a8b213253ddff086a89f7a2f92189aa2c0ad8595599ed30c8a656a`). Sau khi `NapRetractionWatch` xoá cột `Author` và cột rỗng thứ 21, bảng thô còn **`74.070` dòng × `19` cột** kiểu `str`.
 - **Quy tắc bảo mật (mục 3.11):** Cột `Author` chứa tên cá nhân được **loại bỏ ngay khi nạp** trong `NapRetractionWatch`. Cột thứ 21 `Unnamed: 20` (rỗng 100% do thừa dấu phẩy cuối dòng) cũng bị loại bỏ ngay khi nạp.
 
 | STT | Tên cột gốc | Trạng thái sử dụng | Kiểu thô → Kiểu xử lý | Đơn vị | Ý nghĩa | Miền giá trị & tình trạng thực đo (74.070 dòng) |
@@ -62,7 +62,7 @@ Bảng phẳng sinh ra bởi `NapWorldBank.nap()` từ 6 trang JSON phân trang 
 
 ## 4. Bảng sạch đã hợp nhất (`data/processed/bai_rut_asean_sach.csv`)
 
-Mỗi dòng đại diện cho **1 cặp (bài báo bị rút hợp lệ × 1 quốc gia hợp lệ)** trong giai đoạn 2010–2025 (khoảng `~77.952` dòng trước khi trừ bản ghi trùng chặt / token không xác định). Bảng giữ lại các cột cần thiết từ Nguồn A và bổ sung các cột dẫn xuất & cột ghép sau:
+Mỗi dòng đại diện cho **1 cặp (bài báo bị rút hợp lệ × 1 mã quốc gia `iso2` hợp lệ)** trong giai đoạn 2010–2025. Trên bộ dữ liệu thật, `BoLamSach.lam_sach()` trả về đúng **`77.129` dòng × `28` cột** (`bai_nuoc`), và sau hai phép `left merge` của `BoGhepNguon.ghep()` vẫn giữ nguyên đúng **`77.129` dòng × `33` cột** (trong đó có `2.081` dòng thuộc 10 nước ASEAN). Bảng giữ lại 17 cột cần thiết từ Nguồn A và bổ sung các cột dẫn xuất & cột ghép sau:
 
 | Tên cột dẫn xuất / ghép | Nguồn tạo | Kiểu dữ liệu | Đơn vị | Ý nghĩa | Miền giá trị |
 | :--- | :--- | :--- | :--- | :--- | :--- |
