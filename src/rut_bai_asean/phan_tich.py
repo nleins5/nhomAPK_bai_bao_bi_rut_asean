@@ -228,8 +228,13 @@ class PhanTichRutBai:
         log.info("Ma khong co nhom thu nhap World Bank (%s): %s", len(thieu_wb), thieu_wb)
         return bang
 
-    def _gop_ty_le(self, bang, theo):
-        """Cong so bai va mau so theo nhom roi tinh ty le tren 10.000 cong bo."""
+    def _gop_ty_le(self, bang, theo, bo_cap_thieu_mau=False):
+        """Cong so bai va mau so theo nhom roi tinh ty le tren 10.000 cong bo.
+
+        bo_cap_thieu_mau=False: nhom thieu mau so o bat ky cap nuoc-nam nao thi ty le NaN
+        (dung cho tung nuoc). True: bo cac cap thieu mau so roi tinh tren phan con lai
+        (dung cho nhom thu nhap gom hang tram nuoc).
+        """
         ket_qua = bang.groupby(theo, as_index=False, dropna=False).agg(
             dem_nguyen=("dem_nguyen", "sum"),
             dem_phan_so=("dem_phan_so", "sum"),
@@ -237,14 +242,24 @@ class PhanTichRutBai:
             so_cap=("tong_cong_bo", "size"),
             so_cap_co_mau=("tong_cong_bo", "count"),
         )
-        # Nhom co nam thieu mau so thi khong tinh ty le
         thieu_mau = ket_qua["so_cap"] != ket_qua["so_cap_co_mau"]
-        if thieu_mau.any():
+        if not bo_cap_thieu_mau:
             ket_qua.loc[thieu_mau, "tong_cong_bo"] = np.nan
+            for cach_dem in CAC_CACH_DEM:
+                ket_qua[f"ty_le_{cach_dem}"] = _chia(ket_qua[cach_dem], ket_qua["tong_cong_bo"],
+                                                     self._he_so_ty_le)
+            return ket_qua
+        # Tu so chi cong tren cac cap co mau so de ty le khong bi thoi phong
+        co_mau = bang[bang["tong_cong_bo"].notna()]
+        tu_so = co_mau.groupby(theo, as_index=False, dropna=False)[CAC_CACH_DEM].sum()
+        ket_qua = ket_qua.merge(tu_so, on=theo, how="left", suffixes=("", "_co_mau"))
+        so_cap_bo = int((ket_qua["so_cap"] - ket_qua["so_cap_co_mau"]).sum())
+        logging.getLogger(__name__).info(
+            "Gop theo %s: bo %d cap nuoc-nam thieu mau so khi tinh ty le", theo, so_cap_bo)
         for cach_dem in CAC_CACH_DEM:
-            ket_qua[f"ty_le_{cach_dem}"] = _chia(ket_qua[cach_dem], ket_qua["tong_cong_bo"],
-                                                 self._he_so_ty_le)
-        return ket_qua
+            ket_qua[f"ty_le_{cach_dem}"] = _chia(ket_qua[f"{cach_dem}_co_mau"],
+                                                 ket_qua["tong_cong_bo"], self._he_so_ty_le)
+        return ket_qua.drop(columns=[f"{cach_dem}_co_mau" for cach_dem in CAC_CACH_DEM])
 
     def tong_hop(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         """Tong hop so lieu theo cac cot chi dinh.
@@ -357,7 +372,8 @@ class PhanTichRutBai:
             "theo_nam_asean": self._gop_ty_le(asean, ["nam_rut"]),
             "theo_nam_vn": self._gop_ty_le(asean[asean["iso2"] == self._vn], ["nam_rut"]),
             "asean_theo_ky": self._gop_ty_le(asean, ["ky"]),
-            "thu_nhap": self._gop_ty_le(thu_nhap, ["nhom_thu_nhap", "ky"]),
+            "thu_nhap": self._gop_ty_le(thu_nhap, ["nhom_thu_nhap", "ky"],
+                                         bo_cap_thieu_mau=True),
             "quoc_gia": bang[["iso2", "nhom_thu_nhap"]].drop_duplicates(),
             "ly_do": self._ly_do(bai_asean),
             "do_tre": do_tre,
