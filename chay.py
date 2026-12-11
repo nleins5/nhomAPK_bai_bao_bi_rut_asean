@@ -73,7 +73,9 @@ def _doc_csv(tep, giu_chuoi=False):
     try:
         if giu_chuoi:
             return pd.read_csv(tep, encoding="utf-8", dtype=str, keep_default_na=False)
-        return pd.read_csv(tep, encoding="utf-8", dtype={"iso2": "string"})
+        # Chi coi o rong la thieu: ma ISO-2 "NA" cua Namibia khong duoc doc thanh NaN
+        return pd.read_csv(tep, encoding="utf-8", dtype={"iso2": "string"},
+                           keep_default_na=False, na_values=[""])
     except (OSError, ValueError) as loi:
         raise DuLieuThuMucError(f"Khong doc duoc {tep}: {loi}") from loi
 

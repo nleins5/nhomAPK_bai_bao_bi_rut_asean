@@ -103,3 +103,18 @@ def test_tong_hop_khong_cong_trung_mau_so(bai_nuoc):
     bang.attrs = bai_nuoc.attrs
     pd.testing.assert_frame_equal(tong_hop(bang, ["iso2", "ky"]), truoc)
     assert tra_loi_cau_hoi(bang) == tra_loi_cau_hoi(bai_nuoc)
+
+
+def test_tong_hop_nhom_thu_nhap_bo_cap_thieu_mau(bai_nuoc):
+    # Bo mau so OpenAlex cua Viet Nam nam 2019: nhom thu nhap van phai co ty le,
+    # tinh tren 79 cap nuoc-nam con mau so; rieng Viet Nam ky 2 van de trong.
+    oa = bai_nuoc.attrs["openalex"]
+    bai_nuoc.attrs["openalex"] = oa[~((oa["iso2"] == "VN") & (oa["nam"] == 2019))]
+    bang = PhanTichRutBai(_cau_hinh_phan_tich()).cac_bang(bai_nuoc)
+    nhom = bang["thu_nhap"].set_index(["nhom_thu_nhap", "ky"]).loc[("Upper middle income", 2)]
+    assert nhom["so_cap"] - nhom["so_cap_co_mau"] == 1
+    assert nhom["tong_cong_bo"] == 7900
+    # Chi bai D (2020) duoc tinh; bai C (2019) bi bo cung voi mau so cua no
+    assert nhom["ty_le_dem_nguyen"] == pytest.approx(10000 / 7900)
+    vn = bang["xep_hang"].set_index(["iso2", "ky"]).loc[("VN", 2)]
+    assert pd.isna(vn["ty_le_dem_nguyen"])
