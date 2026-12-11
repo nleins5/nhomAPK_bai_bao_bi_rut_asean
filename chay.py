@@ -3,6 +3,7 @@
 import argparse
 import json
 import logging
+import platform
 import random
 import sys
 from pathlib import Path
@@ -14,16 +15,16 @@ import pandas as pd
 if __name__ == "__main__":
     sys.path.insert(0, "src")
 
-from ban_giao_phan_phat import ghi_tom_tat, xuat_bang
 from rut_bai_asean.bieu_do import VeBieuDo
 from rut_bai_asean.cau_hinh import CauHinhDuAn
-from rut_bai_asean.lop_co_so import DuLieuThuMucError
+from rut_bai_asean.lop_co_so import DuLieuKhongHopLeError, DuLieuThuMucError
 from rut_bai_asean.phan_tich import PhanTichRutBai
 
 CAC_GIAI_DOAN = ["nap", "lam-sach", "phan-tich", "bieu-do"]
 CAC_MUC_CAU_HINH = ["du_an", "duong_dan", "pham_vi", "lam_sach", "bieu_do",
                     "bang_phan_tich", "ten_hien_thi_nhom_ly_do",
                     "nhom_ly_do_loai_tru_khi_xep_hang"]
+CAC_KHOA_THONG_KE = ["gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"]
 
 
 # =====================================================================
@@ -101,6 +102,83 @@ def _ghi_json(tep, noi_dung):
     with open(tep, "w", encoding="utf-8") as f:
         json.dump(noi_dung, f, ensure_ascii=False, allow_nan=False, indent=2)
         f.write("\n")
+
+
+# =====================================================================
+#  Xuat bang va tom tat
+# =====================================================================
+def xuat_bang(cac_bang: dict, cau_hinh: dict) -> list[Path]:
+    """Ghi cac bang thong ke ra CSV.
+    Tham so:
+        cac_bang: cac bang do PhanTichRutBai tao.
+        cau_hinh: cau hinh cua lan chay.
+    Tra ve:
+        Danh sach duong dan CSV.
+    Ngoai le:
+        DuLieuKhongHopLeError: khi ten tep sai hoac khong ghi duoc.
+    """
+    thu_muc = Path(cau_hinh["duong_dan"]["thu_muc_bang"])
+    tep_ra = []
+    try:
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        for khoa, ten in cau_hinh["bang_phan_tich"].items():
+            if Path(ten).name != ten or Path(ten).suffix != ".csv":
+                raise DuLieuKhongHopLeError("Ten bang phai la ten tep CSV")
+            tep = thu_muc / ten
+            cac_bang[khoa].to_csv(tep, index=False, encoding="utf-8-sig")
+            tep_ra.append(tep)
+    except OSError as loi:
+        raise DuLieuKhongHopLeError(f"Khong ghi duoc bang vao {thu_muc}: {loi}") from loi
+    return tep_ra
+
+
+def ghi_tom_tat(cau_hinh: dict, so_dong_tho: int, so_dong_sach: int,
+                thong_ke_lam_sach: dict, nguon_du_lieu: list[dict],
+                ket_qua: dict, hinh: list[Path], bang: list[Path], *, bat_dau: float) -> dict:
+    """Ghi ket qua cuoi theo khuon 13 khoa.
+    Tham so:
+        cau_hinh: cau hinh du an.
+        so_dong_tho: so dong Retraction Watch luc nap.
+        so_dong_sach: so dong cua bang phan tich.
+        thong_ke_lam_sach: thong ke cua buoc lam sach.
+        nguon_du_lieu: mo ta cac nguon da dung.
+        ket_qua: cac so lieu tra loi cau hoi.
+        hinh: danh sach duong dan PNG.
+        bang: danh sach duong dan CSV.
+        bat_dau: moc perf_counter luc bat dau lan chay.
+    Tra ve:
+        Noi dung tom tat da ghi.
+    Ngoai le:
+        DuLieuKhongHopLeError: khi so lieu hoac noi luu khong hop le.
+    """
+    if sorted(thong_ke_lam_sach) != sorted(CAC_KHOA_THONG_KE):
+        raise DuLieuKhongHopLeError("Thong ke lam sach phai co dung bon khoa")
+    du_an = cau_hinh["du_an"]
+    # Dung 13 khoa cap ngoai theo de
+    tom_tat = {
+        "nhom": du_an["nhom"],
+        "thanh_vien": du_an["thanh_vien"],
+        "cau_hoi": du_an["cau_hoi"],
+        "nguon_du_lieu": nguon_du_lieu,
+        "so_dong_tho": int(so_dong_tho),
+        "so_dong_sach": int(so_dong_sach),
+        "thong_ke_lam_sach": {khoa: int(so) for khoa, so in thong_ke_lam_sach.items()},
+        "ket_qua": ket_qua,
+        "hinh": [tep.as_posix() for tep in hinh],
+        "bang": [tep.as_posix() for tep in bang],
+        "seed": du_an["seed"],
+        "phien_ban_python": platform.python_version(),
+        "thoi_gian_chay_giay": round(perf_counter() - bat_dau, 2),
+    }
+    tep = Path(cau_hinh["duong_dan"]["tep_tom_tat"])
+    try:
+        tep.parent.mkdir(parents=True, exist_ok=True)
+        with open(tep, "w", encoding="utf-8") as f:
+            json.dump(tom_tat, f, ensure_ascii=False, allow_nan=False, indent=2)
+            f.write("\n")
+    except OSError as loi:
+        raise DuLieuKhongHopLeError(f"Khong ghi duoc {tep}: {loi}") from loi
+    return tom_tat
 
 
 # =====================================================================

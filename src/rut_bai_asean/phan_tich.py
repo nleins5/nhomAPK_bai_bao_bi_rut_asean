@@ -343,7 +343,7 @@ class PhanTichRutBai:
         Tra ve:
             Cac bang ty le, xep hang, ly do va do tre.
         Ngoai le:
-            DuAnError: khi dau vao khong hop le.
+            DuLieuThuMucError: khi dau vao khong hop le.
         """
         bai = self._them_ky(self._bai_nuoc(df)).reset_index(drop=True)
         bang = self._bang_nam(df, bai)
@@ -387,7 +387,7 @@ class PhanTichRutBai:
         Tra ve:
             Cac gia tri co the ghi vao ket_qua cua tom_tat.json.
         Ngoai le:
-            DuAnError: khi dau vao khong hop le.
+            DuLieuThuMucError: khi dau vao khong hop le.
         """
         bang = self.cac_bang(df)
         xep_hang = bang["xep_hang"]
@@ -446,7 +446,7 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     Tra ve:
         Bang moi, moi dong la mot nhom, kem cac so lieu tong hop.
     Ngoai le:
-        DuAnError: khi du lieu hoac cau hinh khong hop le.
+        DuLieuThuMucError: khi du lieu hoac cau hinh khong hop le.
     """
     return PhanTichRutBai(_cau_hinh_phan_tich()).tong_hop(df, theo)
 
@@ -458,6 +458,6 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     Tra ve:
         Tu dien so lieu chinh.
     Ngoai le:
-        DuAnError: khi du lieu hoac cau hinh khong hop le.
+        DuLieuThuMucError: khi du lieu hoac cau hinh khong hop le.
     """
     return PhanTichRutBai(_cau_hinh_phan_tich()).tra_loi(df)
