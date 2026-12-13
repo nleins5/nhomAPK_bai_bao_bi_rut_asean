@@ -90,7 +90,16 @@ class DemPhanSo(CachDem):
 class PhanTichRutBai:
     """Tong hop bai rut, ty le, ly do va do tre theo cau hinh."""
 
-    def __init__(self, cau_hinh: dict):
+    def __init__(self, cau_hinh: dict) -> None:
+        """Khoi tao bo phan tich tu cac muc cau hinh.
+
+        Tham so:
+            cau_hinh: tu dien cac muc cua cau_hinh.yaml (pham_vi, lam_sach,
+                ten_hien_thi_nhom_ly_do, nhom_ly_do_loai_tru_khi_xep_hang).
+
+        Ngoai le:
+            KeyError: khi tu dien cau_hinh thieu muc can dung.
+        """
         pham_vi = cau_hinh["pham_vi"]
         self._pham_vi = pham_vi
         self._asean = pham_vi["asean_iso2"]

@@ -16,7 +16,16 @@ from .phan_tich import PhanTichRutBai, _cau_hinh_phan_tich
 class VeBieuDo:
     """Xuat bon hinh cho cau hoi phan tich."""
 
-    def __init__(self, cau_hinh: dict, phan_tich: PhanTichRutBai):
+    def __init__(self, cau_hinh: dict, phan_tich: PhanTichRutBai) -> None:
+        """Khoi tao bo ve bieu do.
+
+        Tham so:
+            cau_hinh: tu dien cac muc cua cau_hinh.yaml (pham_vi, bieu_do, ...).
+            phan_tich: doi tuong PhanTichRutBai dung de tinh cac bang truoc khi ve.
+
+        Ngoai le:
+            KeyError: khi tu dien cau_hinh thieu muc can dung.
+        """
         pham_vi = cau_hinh["pham_vi"]
         self._cau_hinh = cau_hinh["bieu_do"]
         self._mau = self._cau_hinh["bang_mau"]
@@ -71,7 +80,8 @@ class VeBieuDo:
         # Chu giai dat ngoai o ve de khong che diem chuan
         cac_hinh_ve, cac_nhan = cac_truc[0].get_legend_handles_labels()
         fig.legend(cac_hinh_ve, cac_nhan, loc="outside lower center", ncols=2)
-        fig.suptitle("Tỷ lệ rút bài ở ASEAN và chuẩn nhóm thu nhập World Bank (đếm nguyên)")
+        fig.suptitle("Tỷ lệ rút bài ở ASEAN và chuẩn nhóm thu nhập World Bank "
+                     "(đếm nguyên)")
         return fig
 
     def _h2(self, bang):

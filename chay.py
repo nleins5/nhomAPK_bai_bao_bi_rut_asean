@@ -187,6 +187,14 @@ class QuyTrinhDoAn:
     """Dieu phoi cac giai doan va luu ket qua tu thu muc goc."""
 
     def __init__(self, cau_hinh: CauHinhDuAn) -> None:
+        """Khoi tao quy trinh: lay cac muc cau hinh, tao bo phan tich va bo ve bieu do.
+
+        Tham so:
+            cau_hinh: doi tuong CauHinhDuAn da doc tu cau_hinh.yaml.
+
+        Ngoai le:
+            CauHinhError: khi cau hinh thieu mot muc trong CAC_MUC_CAU_HINH.
+        """
         self._chung = cau_hinh
         self._cau_hinh = {}
         for muc in CAC_MUC_CAU_HINH:
