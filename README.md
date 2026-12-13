@@ -137,22 +137,29 @@ Bốn con số in đậm trùng với khoá `thong_ke_lam_sach` trong `ket_qua/t
 
 ## Ket qua chinh
 
-> **Trạng thái hiện tại (mã khung):** Các con số dưới đây là chỗ giữ chỗ khớp chính xác với các khoá trong `ket_qua/tom_tat.json`. Sau khi nhóm hoàn thiện cài đặt và chạy `python chay.py --giai-doan tat-ca`, cập nhật bảng này trùng khớp từng chữ số với `ket_qua/tom_tat.json`, `tai_lieu/BAO_CAO.pdf` và `tai_lieu/SLIDE.pdf`.
+Số liệu lấy từ `ket_qua/tom_tat.json` của lần chạy `python chay.py --giai-doan tat-ca`; số thực làm tròn 2 chữ số (tệp JSON giữ đủ chữ số).
 
-| Khoá trong `tom_tat.json["ket_qua"]` | Ý nghĩa | Giá trị (cập nhật sau khi chạy) |
+| Khoá trong `tom_tat.json["ket_qua"]` | Ý nghĩa | Giá trị |
 | :--- | :--- | :--- |
-| `ty_le_vn_ky1_nguyen` | Tỷ lệ bài rút / 10.000 công bố của Việt Nam kỳ 2010–2017 (đếm nguyên) | `<CAP_NHAT>` |
-| `ty_le_vn_ky2_nguyen` | Tỷ lệ bài rút / 10.000 công bố của Việt Nam kỳ 2018–2025 (đếm nguyên) | `<CAP_NHAT>` |
-| `he_so_thay_doi_vn_nguyen` | Tỷ số tỷ lệ kỳ 2 / kỳ 1 của Việt Nam (đếm nguyên, lần) | `<CAP_NHAT>` |
-| `he_so_thay_doi_asean_trung_vi` | Trung vị hệ số thay đổi kỳ 2 / kỳ 1 của 10 nước ASEAN (lần) | `<CAP_NHAT>` |
-| `hang_vn_dem_nguyen` | Thứ hạng Việt Nam trong 10 nước ASEAN toàn giai đoạn 2010–2025 (đếm nguyên, 1 = cao nhất) | `<CAP_NHAT>` |
-| `hang_vn_dem_phan_so` | Thứ hạng Việt Nam trong 10 nước ASEAN toàn giai đoạn 2010–2025 (đếm phân số, 1 = cao nhất) | `<CAP_NHAT>` |
-| `do_tre_trung_vi_vn_thang` | Độ trễ trung vị từ lúc đăng đến lúc rút của Việt Nam (tháng) | `<CAP_NHAT>` |
-| `nhom_ly_do_tang_nhanh_nhat` | Nhóm lý do thực chất có mức tăng tỷ trọng lớn nhất giữa kỳ 1 và kỳ 2 | `<CAP_NHAT>` |
-| `muc_tang_ty_trong_ly_do_diem_pt` | Mức tăng tỷ trọng của nhóm lý do tăng nhanh nhất (điểm phần trăm) | `<CAP_NHAT>` |
+| `hang_vn_dem_nguyen_ky_1` | Hạng Việt Nam trong 10 nước ASEAN, kỳ 2010–2017, đếm nguyên (1 = tỷ lệ cao nhất) | 6 |
+| `hang_vn_dem_nguyen_ky_2` | Hạng Việt Nam, kỳ 2018–2025, đếm nguyên | 3 |
+| `he_so_vn_dem_nguyen` | Hệ số thay đổi tỷ lệ của Việt Nam (kỳ 2 / kỳ 1), đếm nguyên (lần) | 3,00 |
+| `hang_vn_dem_phan_so_ky_1` | Hạng Việt Nam, kỳ 2010–2017, đếm phân số | 6 |
+| `hang_vn_dem_phan_so_ky_2` | Hạng Việt Nam, kỳ 2018–2025, đếm phân số | 3 |
+| `he_so_vn_dem_phan_so` | Hệ số thay đổi tỷ lệ của Việt Nam (kỳ 2 / kỳ 1), đếm phân số (lần) | 1,82 |
+| `ly_do_tang_nhat` | Nhóm lý do thực chất tăng tỷ trọng nhiều nhất ở ASEAN giữa hai kỳ | `thao_tung_phan_bien` (Thao túng phản biện & biên tập) |
+| `muc_tang_diem_phan_tram` | Mức tăng tỷ trọng của nhóm đó (điểm phần trăm) | 35,36 |
+| `he_so_asean_dem_nguyen` | Hệ số thay đổi tỷ lệ của cả khối ASEAN gộp (kỳ 2 / kỳ 1), đếm nguyên (lần) | 0,97 |
+| `he_so_asean_dem_phan_so` | Hệ số thay đổi tỷ lệ của cả khối ASEAN gộp, đếm phân số (lần) | 0,66 |
+| `do_tre_vn_trung_vi_thang_ky_1` | Độ trễ trung vị từ lúc đăng đến lúc rút của Việt Nam, kỳ 1 (tháng) | 3,09 |
+| `do_tre_vn_trung_vi_ngay_ky_1` | Như trên, tính theo ngày | 94,00 |
+| `do_tre_vn_trung_vi_thang_ky_2` | Độ trễ trung vị của Việt Nam, kỳ 2 (tháng) | 22,90 |
+| `do_tre_vn_trung_vi_ngay_ky_2` | Như trên, tính theo ngày | 697,00 |
+
+**Trả lời câu hỏi:** tỷ lệ bài rút trên 10.000 công bố của Việt Nam tăng 3,00 lần theo đếm nguyên (1,82 lần theo đếm phân số) giữa hai kỳ, trong khi cả khối ASEAN gần như không đổi (0,97 lần); Việt Nam từ hạng 6 lên hạng 3 trong 10 nước theo cả hai cách đếm; nhóm lý do tăng nhanh nhất là thao túng phản biện & biên tập (+35,36 điểm phần trăm).
 
 ## Moi truong
 
-- **Ngôn ngữ:** Python `3.11+` (đã kiểm thử mã khung trên `Python 3.14.7`, tương thích Python `3.11`–`3.14`).
-- **Hệ điều hành đã chạy thử:** macOS (Apple Silicon / Intel); đường dẫn dùng `pathlib.Path` tương thích Windows và Linux.
+- **Ngôn ngữ:** đã chạy toàn bộ chương trình và `pytest` trên Python `3.14.7`.
+- **Hệ điều hành đã chạy thử:** macOS; mọi đường dẫn là đường dẫn tương đối, dùng `pathlib.Path`.
 - **Thư viện chính:** `pandas`, `numpy`, `matplotlib`, `requests`, `PyYAML`, `pytest` (phiên bản ghim trong `requirements.txt`).
