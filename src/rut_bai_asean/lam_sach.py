@@ -11,7 +11,6 @@ from .lop_co_so import (
     DuLieuRongError,
     DuLieuThuMucError,
     NguonDuLieu,
-    ThieuCotError,
 )
 
 _LOGGER = logging.getLogger(__name__)
