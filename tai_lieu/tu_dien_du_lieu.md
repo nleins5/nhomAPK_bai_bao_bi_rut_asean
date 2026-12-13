@@ -87,9 +87,14 @@ Mỗi dòng đại diện cho **1 cặp (bài báo bị rút hợp lệ × 1 mã
 
 ## 5. Các bảng kết quả đầu ra (`ket_qua/bang/*.csv`)
 
-| Tệp CSV | Đơn vị một dòng | Các cột chính kèm đơn vị |
-| :--- | :--- | :--- |
-| `b1_xep_hang_asean_dem_nguyen.csv` | 1 quốc gia ASEAN (10 dòng) | `iso2`, `ten_nuoc`, `nhom_thu_nhap`, `so_bai_ky1` (bài), `ty_le_ky1` (bài/10.000 công bố), `so_bai_ky2` (bài), `ty_le_ky2` (bài/10.000 công bố), `he_so_thay_doi` (lần = kỳ 2 / kỳ 1), `ty_le_toan_ky` (bài/10.000 công bố), `hang_asean` (hạng `1`–`10`, 1 = cao nhất), `do_tre_trung_vi_thang` (tháng), `ty_le_tb_nhom_thu_nhap` (bài/10.000 công bố) |
-| `b2_xep_hang_asean_dem_phan_so.csv` | 1 quốc gia ASEAN (10 dòng) | Cùng lược đồ như `b1`, nhưng tử số `so_bai_*` tính bằng tổng trọng số `1/k` (`DemPhanSo`, đơn vị: bài quy đổi phân số) |
-| `b3_co_cau_ly_do_hai_ky.csv` | 1 nhóm lý do (7 dòng) | `nhom_ly_do`, `so_bai_ky1` (bài duy nhất), `ty_trong_ky1_pt` (%), `so_bai_ky2` (bài duy nhất), `ty_trong_ky2_pt` (%), `chenh_lech_diem_pt` (điểm phần trăm = kỳ 2 − kỳ 1), `la_nhom_thu_tuc` (`True`/`False`) |
-| `b4_xu_huong_theo_nam_asean.csv` | 1 cặp quốc gia ASEAN × năm (≤ 160 dòng) | `iso2`, `nam_rut` (năm `2010`–`2025`), `so_bai_rut` (bài), `tong_cong_bo` (công bố), `ty_le_tren_10k` (bài/10.000 công bố), `do_tre_trung_vi_thang` (tháng) |
+Bảy bảng do `chay.py` ghi ra (tên tệp lấy từ mục `bang_phan_tich` trong `cau_hinh.yaml`), mã hoá `utf-8-sig`. Quy ước chung: `ky = 1` là 2010–2017, `ky = 2` là 2018–2025; `dem_nguyen` là số bài (mỗi nước trên bài được tính 1), `dem_phan_so` là số bài quy đổi (mỗi nước trên bài có `k` nước được tính `1/k`); `tong_cong_bo` là tổng công bố OpenAlex (bài); `ty_le_*` là bài rút trên 10.000 công bố; `so_cap` là số cặp nước–năm trong nhóm, `so_cap_co_mau` là số cặp có mẫu số OpenAlex.
+
+| Tệp CSV | Một dòng là | Số dòng | Các cột kèm đơn vị |
+| :--- | :--- | :-: | :--- |
+| `b1_xep_hang_asean.csv` | 1 nước ASEAN × 1 kỳ | 20 | `iso2`, `ky`, `dem_nguyen` (bài), `dem_phan_so` (bài quy đổi), `tong_cong_bo` (bài), `so_cap`, `so_cap_co_mau` (cặp), `ty_le_dem_nguyen`, `ty_le_dem_phan_so` (bài/10.000 công bố), `hang_dem_nguyen`, `hang_dem_phan_so` (hạng `1`–`10`, 1 = tỷ lệ cao nhất) |
+| `b2_thay_doi_giua_ky.csv` | 1 nước ASEAN | 10 | `iso2`, `he_so_dem_nguyen`, `he_so_dem_phan_so` (lần = tỷ lệ kỳ 2 / tỷ lệ kỳ 1; trống khi tỷ lệ kỳ 1 bằng 0, ví dụ Brunei, Lào) |
+| `b3_chuan_nhom_thu_nhap.csv` | 1 nhóm thu nhập World Bank × 1 kỳ | 8 | `nhom_thu_nhap` (4 mức), `ky`, `dem_nguyen`, `dem_phan_so`, `tong_cong_bo`, `so_cap`, `so_cap_co_mau`, `ty_le_dem_nguyen`, `ty_le_dem_phan_so`. Tỷ lệ tính trên các cặp nước–năm có mẫu số; số cặp bị bỏ ghi trong `nhat_ky.log` |
+| `b4_co_cau_ly_do.csv` | 1 nhóm lý do thực chất × 1 kỳ (ASEAN) | 12 | `ky`, `nhom_ly_do` (6 nhóm, không gồm `thu_tuc_khong_ro`), `so_bai` (bài, mỗi bài đếm 1 lần trong mỗi nhóm), `ty_trong` (% số bài có ít nhất một lý do thực chất; một bài có thể thuộc nhiều nhóm nên tổng có thể > 100) |
+| `b5_do_tre.csv` | 1 nước ASEAN × 1 kỳ có bài rút | 18 | `iso2`, `ky`, `so_bai` (bài), `trung_vi_thang`, `q1_thang`, `q3_thang`, `iqr_thang` (tháng từ lúc đăng đến lúc rút) |
+| `b6_asean_theo_nam.csv` | 1 năm rút, gộp 10 nước ASEAN | 16 | `nam_rut` (`2010`–`2025`), `dem_nguyen`, `dem_phan_so`, `tong_cong_bo`, `so_cap`, `so_cap_co_mau`, `ty_le_dem_nguyen`, `ty_le_dem_phan_so` |
+| `b7_viet_nam_theo_nam.csv` | 1 năm rút, riêng Việt Nam | 16 | Cùng các cột như `b6` |
