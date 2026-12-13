@@ -30,6 +30,12 @@ duong_dan:
   thu_muc_bang: "ket_qua/bang"
   tep_tom_tat: "ket_qua/tom_tat.json"
   tep_nhat_ky: "ket_qua/nhat_ky.log"
+  rw_interim: "data/interim/retraction_watch.csv"
+  openalex_interim: "data/interim/openalex.csv"
+  worldbank_interim: "data/interim/worldbank.csv"
+  bai_rut_sach: "data/processed/bai_rut_asean_sach.csv"
+  thong_ke_interim: "data/interim/thong_ke_lam_sach.json"
+  phan_tich_interim: "data/interim/phan_tich.json"
 
 pham_vi:
   nam_bat_dau: 2010
@@ -151,7 +157,21 @@ lam_sach:
   bieu_thuc_tach_danh_sach: "\\s*;\\s*"
   so_ngay_mot_thang: 30.4375
 
+bang_phan_tich:
+  xep_hang: "b1_xep_hang_asean.csv"
+  thay_doi: "b2_thay_doi_giua_ky.csv"
+  thu_nhap: "b3_chuan_nhom_thu_nhap.csv"
+  ly_do: "b4_co_cau_ly_do.csv"
+  tom_tat_do_tre: "b5_do_tre.csv"
+  theo_nam_asean: "b6_asean_theo_nam.csv"
+  theo_nam_vn: "b7_viet_nam_theo_nam.csv"
+
 bieu_do:
+  ten_tep:
+    h1: "h1_ty_le_asean.png"
+    h2: "h2_xu_huong_theo_nam.png"
+    h3: "h3_co_cau_ly_do.png"
+    h4: "h4_do_tre.png"
   dpi: 200
   co_chu: 10
   bang_mau:

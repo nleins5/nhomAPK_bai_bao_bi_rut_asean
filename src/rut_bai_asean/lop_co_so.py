@@ -26,6 +26,24 @@ class LoiApiError(DuLieuThuMucError):
     """Ngoai le khi goi REST API hoac doc tep bo dem JSON that bai."""
 
 
+class DuLieuKhongHopLeError(DuLieuThuMucError):
+    """Ngoai le khi du lieu khong dat quy uoc phan tich."""
+
+
+class CachDem(ABC):
+    """Quy uoc gan trong so cho tung cap bai va quoc gia."""
+
+    @abstractmethod
+    def tinh(self, so_quoc_gia: pd.Series) -> pd.Series:
+        """Tra trong so cua tung dong.
+        Tham so:
+            so_quoc_gia: so quoc gia khac nhau cua moi bai.
+        Tra ve:
+            Day trong so theo thu tu dau vao.
+        """
+        ...
+
+
 class NguonDuLieu(ABC):
     """Lop truu tuong dinh nghia giao dien chung cho moi bo nap nguon du lieu."""
 
