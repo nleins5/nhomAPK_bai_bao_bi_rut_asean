@@ -85,10 +85,13 @@ nhomAPK_bai_bao_bi_rut_asean/
 |       `-- bieu_do.py        # Ve 4 bieu do PNG (>= 150 dpi)
 |-- tests/
 |   |-- du_lieu_mau/          # Tep mau nho < 100 KB cho pytest
+|   |-- conftest.py           # Du lieu gia lap dung chung cho test phan tich
 |   |-- test_nap.py
 |   |-- test_lam_sach.py
 |   |-- test_phan_tich.py
-|   `-- test_bieu_do.py
+|   |-- test_bieu_do.py
+|   `-- test_chay.py
+|-- pyproject.toml            # Chi khai bao duong dan src/ cho pytest
 |-- notebooks/
 |   `-- 1.0-khao-sat-ban-dau.ipynb
 |-- ket_qua/
@@ -105,7 +108,7 @@ nhomAPK_bai_bao_bi_rut_asean/
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | :--- | :--- | :--- |
 | `CauHinhDuAn` | `src/rut_bai_asean/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ và cung cấp toàn bộ tham số cấu hình từ `cau_hinh.yaml`. |
-| `DuLieuThuMucError` | `src/rut_bai_asean/lop_co_so.py` | Làm lớp ngoại lệ gốc của dự án (cùng các lớp con `CauHinhError`, `ThieuCotError`, `DuLieuRongError`, `LoiApiError`). |
+| `DuLieuThuMucError` | `src/rut_bai_asean/lop_co_so.py` | Làm lớp ngoại lệ gốc của dự án (cùng các lớp con `CauHinhError`, `ThieuCotError`, `DuLieuRongError`, `LoiApiError`, `DuLieuKhongHopLeError`). |
 | `NguonDuLieu` | `src/rut_bai_asean/lop_co_so.py` | Định nghĩa giao diện trừu tượng (`ABC`) thống nhất cho mọi bộ nạp nguồn dữ liệu. |
 | `CachDem` | `src/rut_bai_asean/lop_co_so.py` | Định nghĩa giao diện trừu tượng (`ABC`) cho các chiến lược tính trọng số đếm quốc gia. |
 | `BoDemAPI` | `src/rut_bai_asean/nap.py` | Gửi truy vấn REST API có phân trang, giới hạn tần suất và quản lý bộ đệm JSON cục bộ. |
@@ -116,9 +119,9 @@ nhomAPK_bai_bao_bi_rut_asean/
 | `BoGhepNguon` | `src/rut_bai_asean/lam_sach.py` | Ghép bảng bài rút với OpenAlex và World Bank bằng `left merge` có kiểm `many_to_one` và ghi nhật ký khoá không khớp. |
 | `DemNguyen` | `src/rut_bai_asean/phan_tich.py` | Cài đặt cách đếm nguyên (mỗi quốc gia trên bài báo nhận trọng số `1.0`). |
 | `DemPhanSo` | `src/rut_bai_asean/phan_tich.py` | Cài đặt cách đếm phân số cấp quốc gia (mỗi quốc gia trên bài có `k` nước nhận trọng số `1/k`). |
-| `PhanTichRutBai` | `src/rut_bai_asean/phan_tich.py` | Tổng hợp thống kê mô tả, tính tỷ lệ trên 10.000 công bố, xếp hạng ASEAN và cơ cấu lý do rút bài theo chiến lược `CachDem` được truyền vào. |
-| `VeBieuDo` | `src/rut_bai_asean/bieu_do.py` | Sinh 4 biểu đồ PNG đạt chuẩn trình bày (độ phân giải ≥ 150 dpi, trục gốc 0, một trục tung) lưu vào thư mục đích. |
-| `QuyTrinhDoAn` | `chay.py` | Điều phối luồng chạy một chiều 4 giai đoạn, ghi nhật ký `logging` và xuất tệp `ket_qua/tom_tat.json`. |
+| `PhanTichRutBai` | `src/rut_bai_asean/phan_tich.py` | Tính tỷ lệ trên 10.000 công bố theo cả hai cách đếm (`DemNguyen`, `DemPhanSo`), xếp hạng ASEAN, cơ cấu lý do và độ trễ rút bài. |
+| `VeBieuDo` | `src/rut_bai_asean/bieu_do.py` | Nhận một `PhanTichRutBai` qua `__init__` (quan hệ chứa) và vẽ 4 biểu đồ PNG (≥ 150 dpi, trục từ 0, một trục tung) vào thư mục đích. |
+| `QuyTrinhDoAn` | `chay.py` | Điều phối 4 giai đoạn chạy một chiều, ghi nhật ký bằng `logging` và xuất `ket_qua/tom_tat.json`. |
 
 ## Quyet dinh lam sach du lieu
 
