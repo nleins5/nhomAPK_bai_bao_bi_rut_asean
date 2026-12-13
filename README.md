@@ -1,15 +1,15 @@
-# Tỷ lệ và cơ cấu bài báo khoa học bị rút của Việt Nam trong khối ASEAN (2010-2025) 
+# Tỷ lệ và cơ cấu bài báo khoa học bị rút của Việt Nam trong khối ASEAN (2010-2025)
 
 Đồ án cuối kỳ học phần **MTH10605 — Python cho Khoa học Dữ liệu** (Khoa Toán – Tin học, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM).
 Lớp: `24KDL` · Nhóm: `APK` · Hướng **3.6 — Thư mục công bố khoa học qua REST API**.
 
-## Câu hỏi phân tích
+## Cau hoi phan tich
 
 Trong giai đoạn 2010–2025, số bài báo bị rút trên **10.000 công bố** của 10 nước ASEAN thay đổi bao nhiêu lần giữa kỳ 2010–2017 và 2018–2025, Việt Nam đứng thứ mấy theo hai cách đếm (**đếm nguyên** và **đếm phân số**), và nhóm lý do rút nào tăng tỷ trọng nhanh nhất?
 
 Kết quả đầu ra gồm bảng so sánh 10 nước ASEAN đặt cạnh mức trung bình theo nhóm thu nhập (World Bank), độ trễ trung vị từ lúc xuất bản đến lúc rút, và cơ cấu nhóm lý do rút bài giữa hai kỳ. Phạm vi chỉ gồm **thống kê mô tả** (không huấn luyện mô hình dự báo, không kiểm định giả thuyết).
 
-## Nguồn dữ liệu
+## Nguon du lieu
 
 Chương trình hợp nhất **3 nguồn dữ liệu mở độc lập** có lược đồ cột khác nhau qua khoá mã quốc gia chuẩn ISO 3166-1 alpha-2 (`iso2`) và năm rút bài (`nam_rut`):
 
@@ -21,7 +21,7 @@ Chương trình hợp nhất **3 nguồn dữ liệu mở độc lập** có lư
 
 Xem hướng dẫn tải chi tiết và mã băm SHA-256 kiểm chứng tại [data/raw/CACH_LAY_DU_LIEU.md](data/raw/CACH_LAY_DU_LIEU.md). Cột `Author` chứa tên cá nhân bị loại bỏ ngay khi nạp theo quy định bảo vệ thông tin định danh cá nhân (mục 3.11 của đề bài).
 
-## Cách chạy
+## Cach chay
 
 ### 1. Chuẩn bị môi trường ảo và cài phụ thuộc
 
@@ -58,7 +58,7 @@ python chay.py --giai-doan bieu-do
 
 Kết quả đầu ra nằm trong `ket_qua/` (`tom_tat.json`, `nhat_ky.log`, `bang/*.csv`, `hinh/*.png`).
 
-## Cấu trúc thư mục
+## Cau truc thu muc
 
 ```text
 nhomAPK_bai_bao_bi_rut_asean/
@@ -100,7 +100,7 @@ nhomAPK_bai_bao_bi_rut_asean/
     `-- tu_dien_du_lieu.md    # Tu dien du lieu day du cot, don vi, mien gia tri
 ```
 
-## Danh sách lớp
+## Danh sach lop
 
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | :--- | :--- | :--- |
@@ -132,7 +132,7 @@ nhomAPK_bai_bao_bi_rut_asean/
 
 Chi tiết hệ quả của từng phương án thay thế được phân tích đầy đủ tại [tai_lieu/THIET_KE.md](tai_lieu/THIET_KE.md).
 
-## Kết quả chính
+## Ket qua chinh
 
 > **Trạng thái hiện tại (mã khung):** Các con số dưới đây là chỗ giữ chỗ khớp chính xác với các khoá trong `ket_qua/tom_tat.json`. Sau khi nhóm hoàn thiện cài đặt và chạy `python chay.py --giai-doan tat-ca`, cập nhật bảng này trùng khớp từng chữ số với `ket_qua/tom_tat.json`, `tai_lieu/BAO_CAO.pdf` và `tai_lieu/SLIDE.pdf`.
 
@@ -148,7 +148,7 @@ Chi tiết hệ quả của từng phương án thay thế được phân tích 
 | `nhom_ly_do_tang_nhanh_nhat` | Nhóm lý do thực chất có mức tăng tỷ trọng lớn nhất giữa kỳ 1 và kỳ 2 | `<CAP_NHAT>` |
 | `muc_tang_ty_trong_ly_do_diem_pt` | Mức tăng tỷ trọng của nhóm lý do tăng nhanh nhất (điểm phần trăm) | `<CAP_NHAT>` |
 
-## Môi trường
+## Moi truong
 
 - **Ngôn ngữ:** Python `3.11+` (đã kiểm thử mã khung trên `Python 3.14.7`, tương thích Python `3.11`–`3.14`).
 - **Hệ điều hành đã chạy thử:** macOS (Apple Silicon / Intel); đường dẫn dùng `pathlib.Path` tương thích Windows và Linux.
