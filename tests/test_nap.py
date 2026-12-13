@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 import pytest
+import requests
 
 THU_MUC_GOC = Path(__file__).resolve().parent.parent
 if str(THU_MUC_GOC / "src") not in sys.path:
@@ -20,7 +21,6 @@ from rut_bai_asean.lop_co_so import (
 from rut_bai_asean.nap import (
     BoDemAPI,
     NapOpenAlex,
-    NapRetractionWatch,
     NapWorldBank,
     nap_du_lieu,
 )
@@ -158,3 +158,71 @@ def test_bo_dem_api_offline_khong_co_cache(
             "https://api.openalex.org/works",
             tmp_path / "chua_co_cache.json",
         )
+
+
+def test_bo_dem_api_json_sai_cu_phap(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Nem LoiApiError khi tep bo dem JSON bi hong cu phap."""
+    monkeypatch.chdir(THU_MUC_GOC)
+    cfg = CauHinhDuAn("cau_hinh.yaml")
+    bo_dem = BoDemAPI(cfg)
+    tep_hong = tmp_path / "hong.json"
+    tep_hong.write_text("{sai cu phap", encoding="utf-8")
+
+    with pytest.raises(LoiApiError):
+        bo_dem.doc_bo_dem(tep_hong)
+
+
+def test_bo_dem_api_thu_lai_khi_loi_mang(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Thu lai khi requests.get loi lan dau va tra dung ket qua o lan sau."""
+    noi_dung = (THU_MUC_GOC / "cau_hinh.yaml").read_text(encoding="utf-8")
+    noi_dung_mang = noi_dung.replace(
+        "cho_phep_goi_mang: false",
+        "cho_phep_goi_mang: true",
+    ).replace(
+        "nghi_giua_lan_goi_giay: 0.25",
+        "nghi_giua_lan_goi_giay: 0",
+    )
+    tep_cfg = tmp_path / "cau_hinh_mang.yaml"
+    tep_cfg.write_text(noi_dung_mang, encoding="utf-8")
+
+    class _PhanHoiGia:
+        def raise_for_status(self) -> None:
+            """Gia lap trang thai HTTP 200 thanh cong."""
+
+        def json(self) -> dict[str, bool]:
+            """Tra ve du lieu JSON gia lap."""
+            return {"ok": True}
+
+    so_lan = {"dem": 0}
+
+    def _gia_get(*args: object, **kwargs: object) -> _PhanHoiGia:
+        so_lan["dem"] += 1
+        if so_lan["dem"] == 1:
+            raise requests.ConnectionError("Loi mang tam thoi")
+        return _PhanHoiGia()
+
+    monkeypatch.setattr(requests, "get", _gia_get)
+    bo_dem = BoDemAPI(CauHinhDuAn(tep_cfg))
+    ket_qua = bo_dem.goi_get("https://api.openalex.org/works")
+    assert ket_qua == {"ok": True}
+    assert so_lan["dem"] == 2
+
+
+def test_nap_openalex_khoa_nam_sai(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Nem LoiApiError khi tep bo dem OpenAlex co khoa nam khong phai so."""
+    monkeypatch.chdir(THU_MUC_GOC)
+    cfg = CauHinhDuAn("cau_hinh.yaml")
+    tep_sai = tmp_path / "oa_khoa_sai.json"
+    tep_sai.write_text('{"abc": {"group_by": []}}', encoding="utf-8")
+
+    with pytest.raises(LoiApiError):
+        NapOpenAlex(cfg, tep_sai).nap()

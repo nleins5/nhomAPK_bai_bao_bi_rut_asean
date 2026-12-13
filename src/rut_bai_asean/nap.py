@@ -1,5 +1,6 @@
 """Cac lop nap du lieu tho va bo dem REST API cua du an."""
 
+from collections.abc import Callable  # Kieu ham truyen vao tai_hoac_doc
 import json  # Doc va ghi du lieu JSON cho bo dem API
 import logging  # Ghi nhat ky nap du lieu thay cho print()
 from pathlib import Path
@@ -134,16 +135,16 @@ class BoDemAPI:
 
     def tai_hoac_doc(
         self,
-        url: str,
+        url_hoac_ham: str | Callable[[], object],
         tep_bo_dem: str | Path,
         tham_so: dict[str, object] | None = None,
     ) -> object:
-        """Uu tien doc tu bo dem; neu chua co thi goi API va luu bo dem.
+        """Uu tien doc tu bo dem; neu chua co thi tai du lieu va luu bo dem.
 
         Tham so:
-            url: Dia chi endpoint REST API.
+            url_hoac_ham: Dia chi REST API hoac ham khong tham so de tai du lieu.
             tep_bo_dem: Duong dan tep bo dem JSON cuc bo.
-            tham_so: Tu dien tham so truy van HTTP GET.
+            tham_so: Tu dien tham so truy van HTTP GET (neu truyen URL chuoi).
 
         Tra ve:
             Du lieu JSON da giai ma.
@@ -154,7 +155,10 @@ class BoDemAPI:
         du_lieu = self.doc_bo_dem(tep_bo_dem)
         if du_lieu is not None:
             return du_lieu
-        du_lieu_moi = self.goi_get(url, tham_so=tham_so)
+        if callable(url_hoac_ham):  # callable(): kiem tra doi tuong co goi nhu ham duoc khong
+            du_lieu_moi = url_hoac_ham()
+        else:
+            du_lieu_moi = self.goi_get(url_hoac_ham, tham_so=tham_so)
         self.luu_bo_dem(tep_bo_dem, du_lieu_moi)
         return du_lieu_moi
 
@@ -266,7 +270,6 @@ class NapOpenAlex(NguonDuLieu):
             }
             ket_qua[str(nam)] = self._bo_dem.goi_get(url, tham_so=tham_so)
 
-        self._bo_dem.luu_bo_dem(self._duong_dan, ket_qua)
         return ket_qua
 
     def nap(self) -> pd.DataFrame:
@@ -279,9 +282,7 @@ class NapOpenAlex(NguonDuLieu):
             LoiApiError: Khi doc bo dem, tai API hoac cau truc JSON khong hop le.
             DuLieuRongError: Khi khong trich xuat duoc dong du lieu hop le nao.
         """
-        du_lieu = self._bo_dem.doc_bo_dem(self._duong_dan)
-        if du_lieu is None:
-            du_lieu = self._tai_tu_api()
+        du_lieu = self._bo_dem.tai_hoac_doc(self._tai_tu_api, self._duong_dan)
 
         if not isinstance(du_lieu, dict):
             raise LoiApiError("Cau truc JSON OpenAlex phai la doi tuong dict theo nam.")
@@ -322,6 +323,7 @@ class NapOpenAlex(NguonDuLieu):
         )
         df["nam"] = df["nam"].astype("int64")
         df["tong_cong_bo"] = df["tong_cong_bo"].astype("int64")
+        _LOGGER.info("Da nap %d dong OpenAlex tu '%s'.", len(df), self._duong_dan)
         return df
 
 
@@ -378,7 +380,6 @@ class NapWorldBank(NguonDuLieu):
             )
             tat_ca_trang.append(trang_ke)
 
-        self._bo_dem.luu_bo_dem(self._duong_dan, tat_ca_trang)
         return tat_ca_trang
 
     def nap(self) -> pd.DataFrame:
@@ -391,9 +392,7 @@ class NapWorldBank(NguonDuLieu):
             LoiApiError: Khi doc bo dem, tai API hoac cau truc JSON khong hop le.
             DuLieuRongError: Khi khong co ban ghi quoc gia hop le nao sau khi loc.
         """
-        du_lieu = self._bo_dem.doc_bo_dem(self._duong_dan)
-        if du_lieu is None:
-            du_lieu = self._tai_phan_trang()
+        du_lieu = self._bo_dem.tai_hoac_doc(self._tai_phan_trang, self._duong_dan)
 
         if not isinstance(du_lieu, list):
             raise LoiApiError("Cau truc JSON World Bank phai la danh sach cac trang.")
@@ -402,6 +401,7 @@ class NapWorldBank(NguonDuLieu):
         ma_khu_vuc_loai = str(wb_cfg.get("region_id_loai_bo", "NA")).strip()
 
         cac_dong: list[dict[str, str]] = []
+        so_dong_bo_qua = 0
         for trang in du_lieu:
             if not isinstance(trang, list) or len(trang) < 2:
                 continue
@@ -416,6 +416,7 @@ class NapWorldBank(NguonDuLieu):
                 if not isinstance(khu_vuc_obj, dict):
                     continue
                 if str(khu_vuc_obj.get("id", "")).strip() == ma_khu_vuc_loai:
+                    so_dong_bo_qua += 1
                     continue  # Bo qua cac dong tong hop khu vuc (Aggregates)
 
                 iso2 = str(ban_ghi.get("iso2Code", "")).strip().upper()
@@ -443,6 +444,12 @@ class NapWorldBank(NguonDuLieu):
             df,
             ["iso2", "ten_wb", "khu_vuc", "nhom_thu_nhap"],
             self.ten_nguon,
+        )
+        _LOGGER.info(
+            "Da bo %d dong tong hop khu vuc va nap %d dong World Bank tu '%s'.",
+            so_dong_bo_qua,
+            len(df),
+            self._duong_dan,
         )
         return df
 
