@@ -29,7 +29,7 @@ class CauHinhDuAn:
             noi_dung = tep.read_text(encoding="utf-8")
             du_lieu = yaml.safe_load(noi_dung)  # safe_load(): doc YAML an toan thanh dict
         except yaml.YAMLError as loi:  # YAMLError: loi cu phap ben trong tep YAML
-            raise CauHinhError(f"Tep cau hinh '{tep}' loi cu phap YAML: {loi}")
+            raise CauHinhError(f"Tep cau hinh '{tep}' loi cu phap YAML: {loi}") from loi
 
         if not isinstance(du_lieu, dict):
             raise CauHinhError(f"Noi dung tep cau hinh '{tep}' phai la mot anh xa (dict).")
