@@ -16,6 +16,7 @@ from rut_bai_asean.lop_co_so import (
     DuLieuRongError,
     DuLieuThuMucError,
     LoiApiError,
+    NguonDuLieu,
     ThieuCotError,
 )
 from rut_bai_asean.nap import (
@@ -226,3 +227,39 @@ def test_nap_openalex_khoa_nam_sai(
 
     with pytest.raises(LoiApiError):
         NapOpenAlex(cfg, tep_sai).nap()
+
+
+def test_cau_hinh_nam_khong_hop_le(tmp_path: Path) -> None:
+    """Nem CauHinhError khi nam_bat_dau > nam_ket_thuc hoac la kieu bool."""
+    noi_dung = (THU_MUC_GOC / "cau_hinh.yaml").read_text(encoding="utf-8")
+    tep_dao = tmp_path / "nam_dao.yaml"
+    tep_dao.write_text(
+        noi_dung.replace("nam_bat_dau: 2010", "nam_bat_dau: 2026"),
+        encoding="utf-8",
+    )
+    with pytest.raises(CauHinhError):
+        CauHinhDuAn(tep_dao)
+
+    tep_bool = tmp_path / "nam_bool.yaml"
+    tep_bool.write_text(
+        noi_dung.replace("nam_bat_dau: 2010", "nam_bat_dau: true"),
+        encoding="utf-8",
+    )
+    with pytest.raises(CauHinhError):
+        CauHinhDuAn(tep_bool)
+
+
+def test_nguon_du_lieu_ten_rong_va_repr(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kiem tra NguonDuLieu chan ten rong va sinh repr dung ten lop con."""
+    class _NguonGia(NguonDuLieu):
+        def nap(self):
+            """Gia lap phuong thuc nap bat buoc."""
+            return None
+
+    with pytest.raises(DuLieuThuMucError):
+        _NguonGia("   ")
+
+    monkeypatch.chdir(THU_MUC_GOC)
+    cfg = CauHinhDuAn("cau_hinh.yaml")
+    bo_oa = NapOpenAlex(cfg, THU_MUC_MAU / "openalex_mau.json")
+    assert repr(bo_oa) == "NapOpenAlex(ten_nguon='OpenAlex')"
