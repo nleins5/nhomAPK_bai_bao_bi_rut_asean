@@ -76,7 +76,15 @@ class CauHinhDuAn:
         pham_vi = self._du_lieu["pham_vi"]
         nam_dau = pham_vi.get("nam_bat_dau")
         nam_cuoi = pham_vi.get("nam_ket_thuc")
-        if not isinstance(nam_dau, int) or not isinstance(nam_cuoi, int) or nam_dau > nam_cuoi:
+        # Loai tru bool vi trong Python bool la lop con cua int
+        la_nam_hop_le = (
+            isinstance(nam_dau, int)
+            and isinstance(nam_cuoi, int)
+            and not isinstance(nam_dau, bool)
+            and not isinstance(nam_cuoi, bool)
+            and nam_dau <= nam_cuoi
+        )
+        if not la_nam_hop_le:
             raise CauHinhError(
                 f"Khoang nam khong hop le trong pham_vi: {nam_dau} -> {nam_cuoi}."
             )
