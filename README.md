@@ -19,6 +19,8 @@ Chương trình hợp nhất **3 nguồn dữ liệu mở độc lập** có lư
 | **B. OpenAlex REST API** | `https://api.openalex.org/works` (`group_by=authorships.countries`) | `data/raw/openalex_quoc_gia_nam.json` | CC0 (Public Domain) | 16 năm (2010–2025), tổng công bố theo quốc gia × năm |
 | **C. World Bank REST API** | `https://api.worldbank.org/v2/country` (`per_page=50`, 6 trang) | `data/raw/worldbank_quoc_gia_trang.json` | CC BY 4.0 | 296 bản ghi (6 trang phân trang) → 217 nền kinh tế |
 
+Thời điểm chốt dữ liệu: tệp Retraction Watch là bản Crossref xuất ngày 24/11/2026; dữ liệu OpenAlex và World Bank được tải qua API ngày 26/11/2026. Các thông báo rút công bố sau ngày 24/11/2026 chưa có trong phân tích.
+
 Xem hướng dẫn tải chi tiết và mã băm SHA-256 kiểm chứng tại [data/raw/CACH_LAY_DU_LIEU.md](data/raw/CACH_LAY_DU_LIEU.md). Cột `Author` chứa tên cá nhân bị loại bỏ ngay khi nạp theo quy định bảo vệ thông tin định danh cá nhân (mục 3.11 của đề bài).
 
 ## Cách chạy
