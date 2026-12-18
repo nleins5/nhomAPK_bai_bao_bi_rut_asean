@@ -35,7 +35,7 @@ pip install -r requirements.txt
 
 ### 2. Đặt dữ liệu thô vào `data/raw/`
 
-Thực hiện theo hướng dẫn tại `data/raw/CACH_LAY_DU_LIEU.md` để đặt đúng 3 tệp gốc/đệm vào `data/raw/`:
+Thực hiện theo hướng dẫn tại `data/raw/CACH_LAY_DU_LIEU.md` để đặt đúng 3 tệp gốc/đệm vào `data/raw/` (nếu máy trắng chưa có tệp, giai đoạn `nap` của `chay.py` sẽ tự động gọi `tai_du_lieu.py` để tải đúng bản chốt ngày 17/12/2026 từ Google Drive và đối chiếu SHA-256; khi đã có sẵn tệp thì bỏ qua, chạy hoàn toàn offline):
 - `data/raw/retraction_watch.csv`
 - `data/raw/openalex_quoc_gia_nam.json`
 - `data/raw/worldbank_quoc_gia_trang.json`
@@ -82,6 +82,7 @@ nhomAPK_bai_bao_bi_rut_asean/
 |       |-- cau_hinh.py       # Doc va kiem tra cau_hinh.yaml
 |       |-- lop_co_so.py      # Lop truu tuong va he thong ngoai le rieng
 |       |-- nap.py            # Cac lop nap du lieu va bo dem REST API
+|       |-- tai_du_lieu.py    # Tai ban chot 3 nguon tu Drive (kiem SHA-256) hoac nguon goc
 |       |-- lam_sach.py       # Lam sach 4 khuyet tat va ghep 3 nguon
 |       |-- phan_tich.py      # Cach dem, tong hop va tra loi cau hoi
 |       `-- bieu_do.py        # Ve 4 bieu do PNG (>= 150 dpi)
