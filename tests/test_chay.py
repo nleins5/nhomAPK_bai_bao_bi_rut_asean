@@ -32,8 +32,10 @@ def test_chay_tat_ca_voi_du_lieu_mau(bai_nuoc, monkeypatch, tmp_path, capsys):
         ),
         BoGhepNguon=lambda _: SimpleNamespace(ghep=lambda bang, oa, wb: bang),
     )
+    tai_du_lieu = SimpleNamespace(tai_tu_google_drive=lambda *_: {})
     monkeypatch.setattr(chay, "_mo_mo_dun", lambda ten, _: {"nap": nap,
-                                                          "lam_sach": lam_sach}[ten])
+                                                          "lam_sach": lam_sach,
+                                                          "tai_du_lieu": tai_du_lieu}[ten])
     monkeypatch.chdir(tmp_path)
     assert chay.main(["--giai-doan", "tat-ca", "--cau-hinh", str(cau_hinh)]) == 0
     ket_qua = capsys.readouterr()

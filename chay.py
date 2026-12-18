@@ -44,7 +44,9 @@ def _mo_mo_dun(ten, giai_doan):
 
 
 def _nap_nguon(cau_hinh):
-    """Nap ba nguon bang ma cua nhom."""
+    """Nap ba nguon bang ma cua nhom; thieu tep tho thi tai ban chot tu Drive."""
+    tai = _mo_mo_dun("tai_du_lieu", "nap")
+    tai.tai_tu_google_drive(cau_hinh)  # Tep da co trong data/raw/ thi bo qua, khong goi mang
     nap = _mo_mo_dun("nap", "nap")
     rw = nap.nap_du_lieu(cau_hinh.lay_duong_dan("retraction_watch_tho"))
     oa = nap.NapOpenAlex(cau_hinh).nap()
