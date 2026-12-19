@@ -6,32 +6,32 @@ Tài liệu mô tả đầy đủ ý nghĩa, kiểu dữ liệu, đơn vị đo 
 
 ## 1. Nguồn A — Retraction Watch CSV (`data/raw/retraction_watch.csv`)
 
-- **Quy mô thực đo (bản chốt):** `74.070` dòng × `21` cột (`68.335.726` bytes; SHA-256: `6db839a1b0a8b213253ddff086a89f7a2f92189aa2c0ad8595599ed30c8a656a`). Sau khi `NapRetractionWatch` xoá cột `Author` và cột rỗng thứ 21, bảng thô còn **`74.070` dòng × `19` cột** kiểu `str`.
+- **Quy mô thực đo (bản chốt 17/12/2026):** `74.766` dòng × `21` cột (`68.995.695` bytes; SHA-256: `9e63ffa897f3020e9e8181f870ec90431be7f75410ae2354d44204d8a0842b25`). Sau khi `NapRetractionWatch` xoá cột `Author` và cột rỗng thứ 21, bảng thô còn **`74.766` dòng × `19` cột** kiểu `str`.
 - **Quy tắc bảo mật (mục 3.11):** Cột `Author` chứa tên cá nhân được **loại bỏ ngay khi nạp** trong `NapRetractionWatch`. Cột thứ 21 `Unnamed: 20` (rỗng 100% do thừa dấu phẩy cuối dòng) cũng bị loại bỏ ngay khi nạp.
 
-| STT | Tên cột gốc | Trạng thái sử dụng | Kiểu thô → Kiểu xử lý | Đơn vị | Ý nghĩa | Miền giá trị & tình trạng thực đo (74.070 dòng) |
+| STT | Tên cột gốc | Trạng thái sử dụng | Kiểu thô → Kiểu xử lý | Đơn vị | Ý nghĩa | Miền giá trị & tình trạng thực đo (74.766 dòng) |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `Record ID` | Giữ (khoá bài rút) | `str` → `int64` | Định danh (không đơn vị) | Mã định danh duy nhất của từng bản ghi thông báo trong CSDL Retraction Watch | Số nguyên dương `1` – `75.298`; 0 ô trống |
+| 1 | `Record ID` | Giữ (khoá bài rút) | `str` → `int64` | Định danh (không đơn vị) | Mã định danh duy nhất của từng bản ghi thông báo trong CSDL Retraction Watch | Số nguyên dương `1` – `76.159`; 0 ô trống |
 | 2 | `Title` | Giữ (khử trùng) | `str` → `str` | Văn bản | Tiêu đề bài báo khoa học bị rút / đính chính | Chuỗi văn bản khác rỗng; 0 ô trống |
 | 3 | `Subject` | Giữ (tham khảo lĩnh vực) | `str` → `str` | Danh mục nối `;` | Lĩnh vực khoa học của bài báo theo phân loại Retraction Watch | Chuỗi mã nhóm + ngành nối bằng `;`, ví dụ `(PHY) Physics;(B/T) Technology;`; 0 ô trống |
-| 4 | `Institution` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Văn bản nối `;` | Danh sách cơ quan công tác của các tác giả | 1 ô trống + 393 `"Unavailable"` + 408 `"Unknown"` = 802 ô thiếu/giữ chỗ |
+| 4 | `Institution` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Văn bản nối `;` | Danh sách cơ quan công tác của các tác giả | 1 ô trống + 393 `"Unavailable"` + 409 `"Unknown"` = 803 ô thiếu/giữ chỗ |
 | 5 | `Journal` | Giữ (khử trùng) | `str` → `str` | Văn bản | Tên tạp chí hoặc kỷ yếu hội thảo đăng bài gốc | Chuỗi văn bản khác rỗng; 0 ô trống |
 | 6 | `Publisher` | Giữ (tham khảo) | `str` → `str` | Văn bản | Tên nhà xuất bản tạp chí | Chuỗi văn bản khác rỗng (Elsevier, Springer, Hindawi, IEEE...); 0 ô trống |
-| 7 | `Country` | **Cột chính** (tách & chuẩn hoá ISO-2) | `str` → tách thành `quoc_gia_goc`, `iso2` | Tên quốc gia nối `;` | Quốc gia của các cơ quan tác giả liên kết với bài báo | 185 tên khác nhau; 12.187 dòng đa quốc gia nối bằng `;`; 919 dòng thuần `"Unknown"` (962 lượt token `"Unknown"`), 2 dòng lỗi `"U"` (`Record ID` `36123`, `35945`); 40/185 tên không khớp trực tiếp World Bank |
+| 7 | `Country` | **Cột chính** (tách & chuẩn hoá ISO-2) | `str` → tách thành `quoc_gia_goc`, `iso2` | Tên quốc gia nối `;` | Quốc gia của các cơ quan tác giả liên kết với bài báo | 186 tên khác nhau; 12.388 dòng đa quốc gia nối bằng `;`; 922 dòng thuần `"Unknown"` (967 lượt token `"Unknown"`), 2 dòng lỗi `"U"` (`Record ID` `36123`, `35945`); 40/186 tên không khớp trực tiếp World Bank |
 | 8 | `Author` | **LOẠI NGAY KHI NẠP** | Không lưu | Họ tên cá nhân | Danh sách tên tác giả bài báo | Chứa dữ liệu định danh cá nhân — cấm sử dụng và lưu trung gian theo mục 3.11 |
-| 9 | `URLS` | Loại sau khi nạp | `str` | URL | Đường dẫn bài viết về vụ rút bài trên blog Retraction Watch | 33.550 ô trống; không phục vụ câu hỏi phân tích |
+| 9 | `URLS` | Loại sau khi nạp | `str` | URL | Đường dẫn bài viết về vụ rút bài trên blog Retraction Watch | 34.221 ô trống; không phục vụ câu hỏi phân tích |
 | 10 | `ArticleType` | Giữ (tham khảo) | `str` → `str` | Danh mục nối `;` | Loại hình ấn phẩm (Research Article, Review Article, Conference Abstract/Paper...) | Chuỗi nối bằng `;`; 0 ô trống |
-| 11 | `RetractionDate` | **Cột chính** | `str` → `datetime64[ns]` (`ngay_rut`) | Ngày dương lịch (định dạng thô `%m/%d/%Y %H:%M`) | Ngày phát hành thông báo rút bài | 74.070/74.070 khớp `%m/%d/%Y %H:%M`; miền thô `1756-06-24` đến `2027-08-27` (1 dòng tương lai `Record ID 74922`, 2.752 dòng sau 2025, 1 dòng `< OriginalPaperDate` là `Record ID 73705`) |
-| 12 | `RetractionDOI` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Mã DOI | Digital Object Identifier của thông báo rút bài | 479 ô trống + 4.193 `"Unavailable"` = 4.672 ô thiếu |
-| 13 | `RetractionPubMedID` | Giữ (chuẩn hoá `"0"` → `NA`) | `str` → `str / NA` | Mã PubMed | Mã định danh PubMed của thông báo rút bài | 5.134 ô trống + 35.247 ghi chuỗi `"0"` không hợp lệ |
-| 14 | `OriginalPaperDate` | **Cột chính** (tính độ trễ) | `str` → `datetime64[ns]` (`ngay_dang`) | Ngày dương lịch (định dạng thô `%m/%d/%Y %H:%M`) | Ngày xuất bản ban đầu của bài báo gốc | 74.070/74.070 khớp `%m/%d/%Y %H:%M`; miền thô `1753-01-01` đến `2026-11-01` |
-| 15 | `OriginalPaperDOI` | Giữ (hỗ trợ khử trùng) | `str` → `str / NA` | Mã DOI | Digital Object Identifier của bài báo gốc | 2.522 ô trống + 3.430 `"Unavailable"` = 5.952 ô thiếu; 5.629 dòng dùng chung DOI (2.527 nhóm cùng tiêu đề + 24 nhóm kỷ yếu khác tiêu đề gồm 469 dòng) |
-| 16 | `OriginalPaperPubMedID` | Giữ (chuẩn hoá `"0"` → `NA`) | `str` → `str / NA` | Mã PubMed | Mã định danh PubMed của bài báo gốc | 5.118 ô trống + 34.246 ghi chuỗi `"0"` không hợp lệ |
-| 17 | `RetractionNature` | **Cột lọc chính** | `str` → `str` | Danh mục phân loại | Bản chất thông báo trong Retraction Watch | Đúng 4 giá trị: `Retraction` (68.607), `Expression of concern` (3.740), `Correction` (1.559), `Reinstatement` (164); chỉ giữ `Retraction` |
+| 11 | `RetractionDate` | **Cột chính** | `str` → `datetime64[ns]` (`ngay_rut`) | Ngày dương lịch (định dạng thô `%m/%d/%Y %H:%M`) | Ngày phát hành thông báo rút bài | 74.766/74.766 khớp `%m/%d/%Y %H:%M`; miền thô `1756-06-24` đến `2026-12-07` (3.385 dòng sau 2025, 1 dòng `< OriginalPaperDate` là `Record ID 73705`) |
+| 12 | `RetractionDOI` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Mã DOI | Digital Object Identifier của thông báo rút bài | 479 ô trống + 4.207 `"Unavailable"` = 4.686 ô thiếu |
+| 13 | `RetractionPubMedID` | Giữ (chuẩn hoá `"0"` → `NA`) | `str` → `str / NA` | Mã PubMed | Mã định danh PubMed của thông báo rút bài | 5.134 ô trống + 35.675 ghi chuỗi `"0"` không hợp lệ |
+| 14 | `OriginalPaperDate` | **Cột chính** (tính độ trễ) | `str` → `datetime64[ns]` (`ngay_dang`) | Ngày dương lịch (định dạng thô `%m/%d/%Y %H:%M`) | Ngày xuất bản ban đầu của bài báo gốc | 74.766/74.766 khớp `%m/%d/%Y %H:%M`; miền thô `1753-01-01` đến `2026-11-01` |
+| 15 | `OriginalPaperDOI` | Giữ (hỗ trợ khử trùng) | `str` → `str / NA` | Mã DOI | Digital Object Identifier của bài báo gốc | 2.522 ô trống + 3.434 `"Unavailable"` = 5.956 ô thiếu; 5.670 dòng dùng chung DOI (2.547 nhóm cùng tiêu đề + 24 nhóm kỷ yếu khác tiêu đề gồm 469 dòng) |
+| 16 | `OriginalPaperPubMedID` | Giữ (chuẩn hoá `"0"` → `NA`) | `str` → `str / NA` | Mã PubMed | Mã định danh PubMed của bài báo gốc | 5.118 ô trống + 34.643 ghi chuỗi `"0"` không hợp lệ |
+| 17 | `RetractionNature` | **Cột lọc chính** | `str` → `str` | Danh mục phân loại | Bản chất thông báo trong Retraction Watch | Đúng 4 giá trị: `Retraction` (69.276), `Expression of concern` (3.750), `Correction` (1.573), `Reinstatement` (167); chỉ giữ `Retraction` |
 | 18 | `Reason` | **Cột chính** (tách & gom 7 nhóm) | `str` → tách & gom vào `nhom_ly_do` | Danh mục nối `;` | Các lý do dẫn tới việc rút bài do Retraction Watch gắn nhãn | Đúng 112 nhãn khác nhau, 100% dòng có dấu `;` thừa ở cuối; 0 ô trống; một bài có thể gắn nhiều nhãn |
-| 19 | `Paywalled` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Nhị phân (`Yes` / `No` / `NA`) | Bài báo / thông báo rút có nằm sau tường thu phí hay không | `No` (72.197), `Yes` (1.646), `Unknown` (227 → chuẩn hoá thành `NA`) |
-| 20 | `Notes` | Loại sau khi nạp | `str` | Văn bản tự do | Ghi chú bổ sung của biên tập viên Retraction Watch | 52.733 ô trống; không phục vụ câu hỏi phân tích |
-| 21 | `Unnamed: 20` (tên thô `""`) | **LOẠI NGAY KHI NẠP** | Không lưu | Không có | Cột rỗng phát sinh do tệp CSV gốc thừa một dấu phẩy `,` cuối mọi dòng | 74.070/74.070 ô rỗng (100% trống) |
+| 19 | `Paywalled` | Giữ (chuẩn hoá thiếu) | `str` → `str / NA` | Nhị phân (`Yes` / `No` / `NA`) | Bài báo / thông báo rút có nằm sau tường thu phí hay không | `No` (72.893), `Yes` (1.646), `Unknown` (227 → chuẩn hoá thành `NA`) |
+| 20 | `Notes` | Loại sau khi nạp | `str` | Văn bản tự do | Ghi chú bổ sung của biên tập viên Retraction Watch | 53.099 ô trống; không phục vụ câu hỏi phân tích |
+| 21 | `Unnamed: 20` (tên thô `""`) | **LOẠI NGAY KHI NẠP** | Không lưu | Không có | Cột rỗng phát sinh do tệp CSV gốc thừa một dấu phẩy `,` cuối mọi dòng | 74.766/74.766 ô rỗng (100% trống) |
 
 ---
 
@@ -62,7 +62,7 @@ Bảng phẳng sinh ra bởi `NapWorldBank.nap()` từ 6 trang JSON phân trang 
 
 ## 4. Bảng sạch đã hợp nhất (`data/processed/bai_rut_asean_sach.csv`)
 
-Mỗi dòng đại diện cho **1 cặp (bài báo bị rút hợp lệ × 1 mã quốc gia `iso2` hợp lệ)** trong giai đoạn 2010–2025. Trên bộ dữ liệu thật, `BoLamSach.lam_sach()` trả về đúng **`77.129` dòng × `28` cột** (`bai_nuoc`), và sau hai phép `left merge` của `BoGhepNguon.ghep()` vẫn giữ nguyên đúng **`77.129` dòng × `33` cột** (trong đó có `2.081` dòng thuộc 10 nước ASEAN). Bảng giữ lại 17 cột cần thiết từ Nguồn A và bổ sung các cột dẫn xuất & cột ghép sau:
+Mỗi dòng đại diện cho **1 cặp (bài báo bị rút hợp lệ × 1 mã quốc gia `iso2` hợp lệ)** trong giai đoạn 2010–2025. Trên bộ dữ liệu thật (chốt 17/12/2026), `BoLamSach.lam_sach()` trả về đúng **`77.203` dòng × `28` cột** (`bai_nuoc`), và sau hai phép `left merge` của `BoGhepNguon.ghep()` vẫn giữ nguyên đúng **`77.203` dòng × `33` cột** (trong đó có `2.086` dòng thuộc 10 nước ASEAN). Bảng giữ lại 17 cột cần thiết từ Nguồn A và bổ sung các cột dẫn xuất & cột ghép sau:
 
 | Tên cột dẫn xuất / ghép | Nguồn tạo | Kiểu dữ liệu | Đơn vị | Ý nghĩa | Miền giá trị |
 | :--- | :--- | :--- | :--- | :--- | :--- |
