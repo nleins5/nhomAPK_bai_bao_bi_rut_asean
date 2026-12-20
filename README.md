@@ -3,13 +3,13 @@
 Đồ án cuối kỳ học phần **MTH10605 — Python cho Khoa học Dữ liệu** (Khoa Toán – Tin học, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM).
 Lớp: `24KDL` · Nhóm: `APK` · Hướng **3.6 — Thư mục công bố khoa học qua REST API**.
 
-## Cau hoi phan tich
+## Câu hỏi phân tích
 
 Trong giai đoạn 2010–2025, số bài báo bị rút trên **10.000 công bố** của 10 nước ASEAN thay đổi bao nhiêu lần giữa kỳ 2010–2017 và 2018–2025, Việt Nam đứng thứ mấy theo hai cách đếm (**đếm nguyên** và **đếm phân số**), và nhóm lý do rút nào tăng tỷ trọng nhanh nhất?
 
 Kết quả đầu ra gồm bảng so sánh 10 nước ASEAN đặt cạnh mức trung bình theo nhóm thu nhập (World Bank), độ trễ trung vị từ lúc xuất bản đến lúc rút, và cơ cấu nhóm lý do rút bài giữa hai kỳ. Phạm vi chỉ gồm **thống kê mô tả** (không huấn luyện mô hình dự báo, không kiểm định giả thuyết).
 
-## Nguon du lieu
+## Nguồn dữ liệu
 
 Chương trình hợp nhất **3 nguồn dữ liệu mở độc lập** có lược đồ cột khác nhau qua khoá mã quốc gia chuẩn ISO 3166-1 alpha-2 (`iso2`) và năm rút bài (`nam_rut`):
 
@@ -23,7 +23,7 @@ Thời điểm chốt dữ liệu: cả ba tệp (Retraction Watch CSV, OpenAlex
 
 Xem hướng dẫn tải chi tiết và mã băm SHA-256 kiểm chứng tại [data/raw/CACH_LAY_DU_LIEU.md](data/raw/CACH_LAY_DU_LIEU.md). Cột `Author` chứa tên cá nhân bị loại bỏ ngay khi nạp theo quy định bảo vệ thông tin định danh cá nhân (mục 3.11 của đề bài).
 
-## Cach chay
+## Cách chạy
 
 ### 1. Chuẩn bị môi trường ảo và cài phụ thuộc
 
@@ -60,7 +60,7 @@ python chay.py --giai-doan bieu-do
 
 Kết quả đầu ra nằm trong `ket_qua/` (`tom_tat.json`, `nhat_ky.log`, `bang/*.csv`, `hinh/*.png`).
 
-## Cau truc thu muc
+## Cấu trúc thư mục
 
 ```text
 nhomAPK_bai_bao_bi_rut_asean/
@@ -106,7 +106,7 @@ nhomAPK_bai_bao_bi_rut_asean/
     `-- tu_dien_du_lieu.md    # Tu dien du lieu day du cot, don vi, mien gia tri
 ```
 
-## Danh sach lop
+## Danh sách lớp
 
 | Tên lớp | Tệp chứa | Trách nhiệm trong một câu |
 | :--- | :--- | :--- |
@@ -126,7 +126,7 @@ nhomAPK_bai_bao_bi_rut_asean/
 | `VeBieuDo` | `src/rut_bai_asean/bieu_do.py` | Nhận một `PhanTichRutBai` qua `__init__` (quan hệ chứa) và vẽ 4 biểu đồ PNG (≥ 150 dpi, trục từ 0, một trục tung) vào thư mục đích. |
 | `QuyTrinhDoAn` | `chay.py` | Điều phối 4 giai đoạn chạy một chiều, ghi nhật ký bằng `logging` và xuất `ket_qua/tom_tat.json`. |
 
-## Quyet dinh lam sach du lieu
+## Quyết định làm sạch dữ liệu
 
 | Khuyết tật gặp phải | Cách xử lý | Lý do chọn cách đó |
 | :--- | :--- | :--- |
@@ -138,7 +138,7 @@ nhomAPK_bai_bao_bi_rut_asean/
 
 Bốn con số in đậm trùng với khoá `thong_ke_lam_sach` trong `ket_qua/tom_tat.json`. Sau làm sạch: 74.766 dòng thô → 62.682 bài rút hợp lệ 2010–2025 → 61.917 bài có quốc gia xác định (765 bài không xác định được nước bị loại và ghi nhật ký) → **77.203 dòng bài–nước** (trong đó 2.086 dòng thuộc 10 nước ASEAN).
 
-## Ket qua chinh
+## Kết quả chính
 
 Số liệu lấy từ `ket_qua/tom_tat.json` của lần chạy `python chay.py --giai-doan tat-ca`; số thực làm tròn 2 chữ số (tệp JSON giữ đủ chữ số).
 
