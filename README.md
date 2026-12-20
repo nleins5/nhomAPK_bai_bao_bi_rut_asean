@@ -166,3 +166,10 @@ Số liệu lấy từ `ket_qua/tom_tat.json` của lần chạy `python chay.py
 - **Ngôn ngữ:** đã chạy toàn bộ chương trình và `pytest` trên Python `3.14.7`.
 - **Hệ điều hành đã chạy thử:** macOS; mọi đường dẫn là đường dẫn tương đối, dùng `pathlib.Path`.
 - **Thư viện chính:** `pandas`, `numpy`, `matplotlib`, `requests`, `PyYAML`, `pytest` (phiên bản ghim trong `requirements.txt`).
+
+
+## Tài liệu nộp đồ án
+
+- [Báo cáo cuối kỳ (PDF)](tai_lieu/BAO_CAO.pdf)
+- [Slide thuyết trình (PDF)](tai_lieu/SLIDE.pdf)
+- [Slide có thể chỉnh sửa (PPTX)](tai_lieu/SLIDE.pptx)
